@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.0 — 28 December 2026
+
+- The title page carries the author's affiliation and correspondence address in
+  place of the line saying that authorship and affiliation were to be
+  confirmed. No other text changes.
+
 ## v1.2.2 — 28 December 2026
 
 Three changes after an auditor withdrew four reported errors and narrowed the
