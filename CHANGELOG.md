@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.2 — 28 December 2026
+
+- The Reproducibility section of the manuscript now gives this repository's
+  address and tells the reader to cite the version tag rather than the branch.
+  The repository is also reference 39, a dataset citation with its tag, in
+  place of a DOI.
+
 ## v1.1.1 — 28 December 2026
 
 - The two mathematical supplements gain the Gaussian perimeter and Hausdorff

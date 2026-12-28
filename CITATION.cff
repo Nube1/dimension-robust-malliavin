@@ -12,7 +12,7 @@ type: software
 authors:
   - family-names: Mahomane
     given-names: Ronald R.
-version: 1.1.1
+version: 1.1.2
 date-released: "2026-12-28"
 license: MIT
 repository-code: "https://github.com/Nube1/dimension-robust-malliavin"
