@@ -1,0 +1,426 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\ind}{\mathbf1}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tr}{tr}
+\title{Mathematical Supplement: Step-by-Step Derivations\\\large Dimension-Robust Malliavin Sensitivity Estimation for High-Dimensional Stochastic Optimisation}
+\author{Ronald R. Mahomane\\\small Companion to the revised research manuscript}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This supplement derives the numbered equations and principal analytical results of the revised manuscript, including the derivative rules, probability interchanges, Gaussian constants, variance bounds and counterexamples. It distinguishes classical results from the manuscript's deductions and supplies additional sufficient conditions prompted by the referee audit. All derivatives are local, with the parameter and conditioning variables explicitly identified. A separate Lean 4 companion checks selected calculus and algebraic steps; the measure-theoretic hypotheses still require ordinary mathematical proofs.
+\end{abstract}
+\tableofcontents
+\section{Reading map and conventions}
+The source is the 22-page \emph{Dimension-Robust Malliavin Sensitivity Estimation Review Revised} (M). References to M below identify its equation or theorem number, not a new numbering in this supplement. Let $\phi(x)=(2\pi)^{-1/2}e^{-x^2/2}$ and $\Phi(x)=\int_{-\infty}^x\phi(z)dz$. The fundamental theorem of calculus and the chain rule give $\Phi'=\phi$, $\phi'=-x\phi$. Dots denote parameter derivatives holding the base Gaussian and auxiliary randomness fixed. $D$ is the Malliavin derivative, not the ambient dimension. Unless stated, real derivatives are two-sided. Differentiating a random variable, a conditional probability and an unconditional probability are distinct operations.
+\begin{longtable}{p{.37\textwidth}p{.54\textwidth}}
+\toprule M reference & Derivation location in supplement\\\midrule
+Eq. (1), (5); Sec. 2.2 & Sec. \ref{s:envelope}: triggers, envelope and ties\\
+Eq. (2), (7), (8); Thm. 4 & Sec. \ref{s:ibp}: chain, adjoint and coarea\\
+Eq. (3), (4) & Sec. \ref{s:rb}: unbiasedness and variance\\
+Eq. (6); Thm. 1, Cor. 2, Prop. 3 & Sec. \ref{s:chord}: endpoints and random direction\\
+Thm. 5; Sec. 8.1 & Sec. \ref{s:limit}: convergence and crease limitation\\
+Eq. (9); Sec. 4.1--4.2 & Sec. \ref{s:projected}: projected score and shift\\
+Eq. (10); Thm. 6--8 & Sec. \ref{s:polar}: radial and quadratic derivatives\\
+Prop. 9; Sec. 5.3 & Sec. \ref{s:pilot}: pilot learning\\
+Thm. 10; Sec. 6 & Sec. \ref{s:margin}: uniform common margin\\
+Eq. (11); Thm. 11, Prop. 12 & Sec. \ref{s:flux}: residual flux and localisation\\
+Thm. 13; Sec. 8.2--8.3 & Sec. \ref{s:cov}: covariance and Poisson scores\\
+Secs. 9--11 & Sec. \ref{s:bench}: all benchmark derivatives and cost\\
+Sec. 12 and reviewer audit & Sec. \ref{s:lp}: solver-level application and audit\\\bottomrule
+\end{longtable}
+\section{Trigger and optimisation derivatives (M Eq. 1, 5)}\label{s:envelope}
+Write $r_j(\theta)=R_{j,\theta}(P_\theta,G)-K_j(\theta)$ and $F_\theta=\max_j r_j$. Where the price map and value are differentiable,
+\[
+ \dot r_j=\partial_\theta R_j+\nabla_p R_j^\top\dot P_\theta-K'_j.
+\]
+For a Gaussian affine map $P_\theta=\mu_\theta+A_\theta X$, $\dot P_\theta=\dot\mu_\theta+\dot A_\theta X$ and $D r_j=A_\theta^*\nabla_pR_j$ (assuming $G$ independent of the driver and no other dependence). If one trigger is uniquely active, continuity makes it locally active, hence $\dot F=\dot r_j$ and $DF=Dr_j$. With active set $J$ and differentiable $r_j$, an expansion $r_j(\theta+t)=r_j(\theta)+t\dot r_j+o(|t|)$, uniform over finitely many indices, gives right derivative $\max_{j\in J}\dot r_j$ and left derivative $\min_{j\in J}\dot r_j$. Equal slopes are needed for a two-sided derivative.
+
+\subsection{Smooth constrained envelope}
+For $R(a)=f(x(a),a)$ maximised subject to $g(x,a)\le0$, set $\mathcal L=f-\lambda^\top g$ with $\lambda\ge0$. Under the stated differentiable solution, stable active set, and KKT assumptions \cite{bonnans}, compute
+\begin{align*}
+ R'(a)&=f_a+f_x x',\\
+ f_x x'&=\lambda^\top g_x x',\\
+ g_x x'+g_a&=0\quad\text{for active constraints},\\
+ R'(a)&=f_a-\lambda^\top g_a.
+\end{align*}
+Inactive multipliers vanish by complementarity; fixed-domain active constraints have zero explicit derivative, hence cancel. This is M Eq. (5). As a simple sign check, maximise $ax$ subject to $x\le b(a)$ when $a>0$: $R=ab$, $\lambda=a$, and $g=x-b(a)$, so $R'=b+ab'$.
+
+\subsection{Fixed-polytope envelope without differentiating the optimiser}
+Let $V(p)=\max_{x\in\mathcal X}(p^\top x-c^\top x)$ with $\mathcal X$ a fixed compact polytope. Its finite vertex representation gives $V(p)=\max_i \ell_i(p)$, with affine $\ell_i$. For $t>0$, inactive vertices have a strictly positive gap and cannot maximise for sufficiently small $t$ in a fixed direction $d$. Thus
+\[
+ V'(p;d)=\max_{x\in\arg\max V(p)}d^\top x,
+ \qquad \partial V(p)=\operatorname{conv}\{x:\ x\text{ optimal}\}.
+\]
+The latter follows from the convex max rule \cite{clarke,bonnans}; alternatively, each optimal $x$ gives a supporting affine minorant and the directional support function determines the subdifferential. A finite max is differentiable off a finite collection of distinct affine equality hyperplanes; identical affine functions may be merged. At differentiability points the slope is the same for all optimisers, regardless of whether $x'(p)$ exists. Along a chord the right slope is the largest optimal projection, the left the smallest. A general price-dependent feasible set is not a fixed max of affine functions: convexity must be independently proved. Robinson-type regularity alone is not a guarantee of a classical two-sided envelope at ties.
+\section{Malliavin integration by parts and surface derivative}\label{s:ibp}
+The derivative of an indicator cannot be taken pointwise across a moving level. For fixed $K$, replace $F$ by $F-K$; for $K=K(\theta)$ replace $\dot F$ by $\dot F-K'$. The classical Malliavin chain rule and divergence adjoint \cite{nualart,fournie} state
+\[
+ D H(F)=H'(F)DF,\qquad \E\langle DG,u\rangle=\E[G\delta(u)].
+\]
+For smooth $H$ with bounded derivative and $F\in\mathbb D^{1,2}$ the first holds by closure from cylinders. Choose $H_\epsilon$ decreasing from one to zero with $H'_\epsilon=-\eta_\epsilon$ supported near zero and $\int\eta_\epsilon=1$. The field is
+\[
+ u=\frac{\dot F DF}{\|DF\|^2},\qquad \langle DF,u\rangle=\dot F.
+\]
+This quotient requires nondegeneracy and an actual divergence-domain assumption, not merely an algebraic formula. For finite Gaussian coordinates, integration by parts against $e^{-\|x\|^2/2}$ gives
+\[
+ \delta(u)=x\cdot u-\operatorname{div}u.
+\]
+Indeed $\int\partial_i G\,u_i\phi_D=-\int G\partial_i(u_i\phi_D)=\int G(x_i u_i-\partial_i u_i)\phi_D$. Summing gives the sign.
+
+Step by step, with M Theorem 4 assumptions:
+\begin{align*}
+ \partial_\theta\E H_\epsilon(F_\theta)&=\E[H'_\epsilon(F)\dot F]\\
+ &=\E[H'_\epsilon(F)\langle DF,u\rangle]\\
+ &=\E\langle D H_\epsilon(F),u\rangle\\
+ &=\E[H_\epsilon(F)\delta(u)].
+\end{align*}
+The first equality is differentiation under expectation (assumed or proved via domination). Since $\delta(u)\in L^2$ and $H_\epsilon\to\ind_{F\le0}$ almost surely in the absence of an atom, dominated convergence gives the indicator-weighted limit. The assumption that the left derivative converges to $p'(\theta_0)$ gives M Eq. (2), (7). It cannot be deduced from convergence of the probabilities alone. Uniform local convergence of smoothed derivatives, combined with convergence of smoothed probabilities, suffices by integrating the derivatives on a parameter interval.
+
+For regular finite-dimensional level sets, weighted coarea \cite{federer} gives
+\[
+ \E[\eta_\epsilon(F)\dot F]=
+ \int \eta_\epsilon(t)
+ \left(\int_{F=t}\frac{\dot F}{\|DF\|}d\sigma_\gamma\right)dt.
+\]
+The Gaussian surface measure is the Euclidean surface element weighted by the Gaussian density. The infinite-dimensional analogue requires the appropriate trace/coarea hypotheses \cite{celada}; it is not just Euclidean surface area in a Hilbert space. When the inner slice is continuous at zero the approximate identity converges to its value at zero. The preceding minus sign yields M Eq. (8):
+\[
+ p'(\theta_0)=-\int_{F=0}\frac{\dot F}{\|DF\|}d\sigma_\gamma.
+\]
+For $F=X-\theta$, $DF=1$, $\dot F=-1$, $u=-1$, $\delta(u)=-X$. Thus $\int_{-\infty}^\theta -x\phi(x)dx=\phi(\theta)>0$; coarea gives the same sign. For moving $K$ all formulas use $\dot F-K'$, so the surface numerator is $K'-\dot F$.
+\section{Variance objective and conditional variance}\label{s:rb}
+M Eq. (3) is a target, not itself a theorem. If $T\in L^2$ and $\E T=S$, put $U=\E[T\mid\mathcal G]$. The tower law gives $\E U=S$. Expand
+\begin{align*}
+ \E(T-S)^2&=\E[(T-U)+(U-S)]^2\\
+ &=\E(T-U)^2+\E(U-S)^2+
+ 2\E[(U-S)\E(T-U\mid\mathcal G)]\\
+ &=\E\Var(T\mid\mathcal G)+\Var(U).
+\end{align*}
+The cross term vanishes since $\E(T-U\mid\mathcal G)=0$. This proves M Eq. (4) \cite{blackwell,glasserman}. Nonnegative residual variance yields the inequality. A different unbiased estimator need not be a conditional expectation of $T$, and unbiasedness alone says nothing about integrability of its square. Uniformity in a model family requires an actual common bound; fixed dimension and finite sample variances do not imply one.
+\section{Conditional chord: endpoint derivatives and transversality}\label{s:chord}
+For deterministic unit $h$, $Z=W(h)$ and $W_\perp(g)=W(g)-\langle g,h\rangle Z$ have zero covariance. Their Gaussian joint characteristic function factorises, giving independence. An independently sampled measurable $h$ preserves this after conditioning on $h$. A uniform infinite-dimensional unit-sphere law cannot exist: the expected squared coordinates would be equal, so their sum could not equal one.
+
+Fix the residual and auxiliary inputs, collectively $B$. If the feasible chord is $[a_\theta,b_\theta]$, its mass is
+\[
+ q_\theta=\Phi(b_\theta)-\Phi(a_\theta),\qquad
+ q'_\theta=\phi(b_\theta)b'_\theta-\phi(a_\theta)a'_\theta.
+\]
+If the interval is empty use zero, and locally fixed infinite endpoints contribute zero. The derivative of the expectation equals the expectation of this conditional derivative only under M Theorem 1's integrable difference-quotient envelope: $|(q_{\theta+t}-q_\theta)/t|\le L(B)$, $\E L<\infty$, so dominated convergence gives M Eq. (6). If $r(\theta,s(\theta))=0$ and $r_s\ne0$, the implicit function theorem yields existence locally and
+\[
+ 0=r_\theta+r_s s',\qquad s'=-r_\theta/r_s.
+\]
+For $r=F_\theta-K(\theta)$ this is $(K'-\partial_\theta F)/r_s$.
+
+\subsection{Affine constraints, quotient rule and ties}
+An inequality $\alpha_j s\le\beta_j$ imposes an upper bound for $\alpha_j>0$, a lower bound for $\alpha_j<0$, and at zero slope is either vacuous ($\beta_j\ge0$) or infeasible. Intersecting gives $a=\max_{\alpha_j<0}\beta_j/\alpha_j$ and $b=\min_{\alpha_j>0}\beta_j/\alpha_j$. Differentiate the active equality:
+\[
+ \alpha'_j s+\alpha_j s'=\beta'_j
+ \ \Longrightarrow\ 
+ s'=\frac{\beta'_j-\alpha'_j s}{\alpha_j}
+ =\frac{\beta'_j\alpha_j-\beta_j\alpha'_j}{\alpha_j^2}.
+\]
+For ties use the maximum of active right directional derivatives for a maximum, minimum for a minimum; for left ordinary derivatives reverse these choices. Empty slices have mass $[\Phi(b)-\Phi(a)]_+$, whose right derivative at zero is $\max(0,\Delta'_+)$ and left derivative $\min(0,\Delta'_-)$.
+
+A zero slope is a pointwise classification only. For differentiation assume locally fixed zero slopes or stable signs and a verified envelope. Counterexample: $\theta s\le0$ has full mass at $\theta=0$ but mass $1/2$ on either side. A zero-slope face with nonzero threshold may have endpoints diverging to infinity, but its Gaussian tail and derivative still need control. No division by zero is permissible.
+
+\subsection{Corollary 2: uniform second moment}
+$|r_\theta|\le A$, $|r_s|\ge c>0$ imply $|s'|\le A/c$. Since $\phi^2\le1/(2\pi)$ and $(x-y)^2\le2(x^2+y^2)$ by $(x+y)^2\ge0$,
+\[
+ \Var(C)\le\E C^2\le2\sum_{s\in\{a,b\}}\E\left[\phi(s)^2\frac{|r_\theta|^2}{|r_s|^2}\right]
+ \le\frac{2A^2}{\pi c^2}.
+\]
+Absent contributions are zero. This is variance per evaluation, not cost or relative error.
+
+\subsection{Proposition 3: random half-space direction}
+For $F=X_1-\theta$, put $c=|h_1|>0$ and $V\sim N(0,1-c^2)$ independent of the conditioned direction coordinate. The chord derivative is
+$C=\phi((\theta-V)/c)/c$. Complete the square in the Gaussian integral (or use the convolution of two normal densities) to obtain
+\begin{align*}
+ \E[C\mid h]&=\phi(\theta),\\
+ \E[C^2\mid h]&=\frac{1}{2\pi c^2}\E e^{-(\theta-V)^2/c^2}\\
+ &=\frac{e^{-\theta^2/(2-c^2)}}{2\pi c\sqrt{2-c^2}}.
+\end{align*}
+In detail, for $V\sim N(0,v)$, integration of $\exp[-(\theta-V)^2/c^2-V^2/(2v)]/\sqrt{2\pi v}$ has quadratic coefficient $(c^2+2v)/(2vc^2)$, centre $2v\theta/(c^2+2v)$ and constant $-\theta^2/(c^2+2v)$. The prefactor is $c/\sqrt{c^2+2v}$; substitute $v=1-c^2$ (the deterministic $v=0$ case follows by continuity).
+For uniform $h$, express $h=G/\|G\|$: $h_1^2=G_1^2/(G_1^2+\sum_{j>1}G_j^2)$, a beta variable with parameters $1/2,(D-1)/2$ by independent gamma change of variables. Hence signed $h_1$ has density proportional to $(1-c^2)^{(D-3)/2}$, positive near zero. The second moment behaves as a positive constant times $1/c$ and diverges, while Tonelli gives the finite first moment. Alignment $c=1$ makes the estimator exact. The argument also covers nonzero threshold $0.4$ in M Case A.
+\section{Cylindrical convergence and Brownian verification}\label{s:limit}
+For M Theorem 5, $F_m\to F$ in probability with $\Pp(F=0)=0$ implies $I_m\to I$ in probability. For each $\varepsilon>0$, the disagreement probability is bounded by $\Pp(|F|\le\varepsilon)+\Pp(|F_m-F|>\varepsilon)$; take limits in that order. Then
+\[
+ I_m\delta(u_m)-I\delta(u)=I_m[\delta(u_m)-\delta(u)]+(I_m-I)\delta(u).
+\]
+For $p=1$ or $2$, the first term tends to zero in $L^p$ by assumption. The $p$th moment of the second is bounded by
+$R^p\Pp(I_m\ne I)+\E[|\delta(u)|^p\ind_{|\delta(u)|>R}]$.
+Take $m\to\infty$ then $R\to\infty$. This proves the desired convergence of derivatives and, for $p=2$, estimators.
+
+For smooth finite-dimensional $v$, twice using Gaussian integration by parts gives $\E\delta(v)^2=\E\|v\|^2+\E\sum_{ij}\partial_jv_i\partial_iv_j$. To see this, differentiate $\delta(v)$: $\partial_i\delta(v)=v_i+\delta(\partial_i v)$; apply the adjoint to each term. The cross derivative sum is at most $\sum_{ij}(\partial_jv_i)^2$ by Cauchy--Schwarz. Closing the graph yields the $\mathbb D^{1,2}(\Hh)$ sufficient bound \cite{nualart}. It is not necessary.
+
+For $F_{m,\theta}=\int f_m dW-\theta$ with step projections of $f\ne0$ on partitions whose union is dense in $L^2$, $DF_m=f_m$, $\dot F_m=-1$ and $u_m=-f_m/\|f_m\|^2$. Projection convergence gives $f_m\to f$ and convergence of the deterministic fields since the limiting norm is positive. It\^o isometry yields $\E|\delta(u_m)-\delta(u)|^2=\|u_m-u\|^2\to0$. The exact Gaussian probability is $\Phi(\theta/\|f_m\|)$, hence $p'_m=\phi(\theta/\|f_m\|)/\|f_m\|$. The same argument gives the limit. By contrast $F_{m,\theta}=Z+m^{-1}\sin(m\theta)$ gives $p_m=\Phi(-m^{-1}\sin(m\theta))$, then $p'_m(0)=-\phi(0)$ although the limit probability is constant. Level convergence alone is insufficient.
+
+\subsection{New verified multi-trigger example and crease warning}
+For $F_\theta=\max_j(W(f_j)-b_j-\theta)$ suppose $f_j$ have common positive projection $\langle f_j,h\rangle\ge c>0$ onto a unit $h$, and let $P_m$ be nested finite orthogonal projections converging strongly and containing $h$. Then the conditional upper endpoint is
+\[
+ b_m(\theta)=\min_j\frac{b_j+\theta-W_\perp(P_m f_j)}{\langle f_j,h\rangle}.
+\]
+Its absolute speeds are bounded by $1/c$. Assume unique minimisers almost surely at the target in the limit (for instance each pair of endpoint affine Gaussian functions has nondegenerate difference or nonzero constant separation). For fixed finite $M$, endpoint residuals converge in probability; uniqueness gives convergence in probability of the active index. The chord derivative $\phi(b_m)b'_m$ then converges in probability and, bounded by $1/(c\sqrt{2\pi})$, in $L^2$. The same domination justifies differentiation for all sufficiently large $m$ at which ties have probability zero; if an endpoint pair has nondegenerate limiting difference it is eventually nondegenerate. This is a cylindrical multi-trigger \emph{chord} convergence result, not a proof of canonical divergence convergence.
+
+For $F_\theta=\max(X_1,X_2)-\theta$, the canonical field is $-e_1$ on $x_1>x_2$ and $-e_2$ on $x_2>x_1$. Across $x_1=x_2$, the normal $n=(1,-1)/\sqrt2$ gives normal jump $(-e_1+e_2)\cdot n=-\sqrt2$. Integrating by parts separately on the two half-spaces generates a nonzero singular surface distribution in $\operatorname{div}u$ (and hence in $\delta u$). It cannot be represented by an $L^2(\gamma)$ function: test against smooth functions supported in shrinking tubular neighbourhoods of a fixed compact diagonal segment, equal to one on the segment; their $L^2$ norms tend to zero while the delta contribution stays nonzero. Thus almost-sure gradient existence and zero probability of a crease do not imply divergence-domain membership. Chord conditioning avoids this requirement.
+\section{Projected score and Cameron--Martin shift}\label{s:projected}
+Write $X=(Y,Z)$ with independent Gaussian frame $Z$, and $v=\partial_\theta f\,\nabla_z f/\|\nabla_z f\|^2$. For each fixed $Y$, repeat the chain and adjoint calculation of Sec. \ref{s:ibp}, with $\delta_z(v)=z^\top v-\operatorname{div}_zv$. Under M's conditional smooth derivative limit,
+\[
+ q'_\theta(Y)=\E[I\delta_z(v)\mid Y].
+\]
+Under the residual integrable envelope, $p'=\E q'$. Under $I\delta_z(v)\in L^2$, Sec. \ref{s:rb} proves $\Var(q')\le\Var(I\delta_z(v))$ (M Eq. 9). No comparison with the full field follows without the flux identity below. For $f=z-\theta$, $v=-1$, giving the exact integral $\phi(\theta)$.
+
+For a fixed event shifted by $\theta h$, the Cameron--Martin formula \cite{nualart,stuart} represents its probability as
+\[
+ p(\theta)=\E[I_A e^{\theta W(h)-\theta^2\|h\|^2/2}].
+\]
+Differentiate the exponent: $W(h)-\theta\|h\|^2$. At zero the density ratio is one, so $p'(0)=\E[I_A W(h)]$. Gaussian exponential moments bound the nearby derivative and justify dominated convergence. Its variance is at most $\E W(h)^2=\|h\|^2$. This is a bounded-norm mean-shift result, not a score for a general covariance or drift change.
+\section{Polar conditioning and quadratic thresholds}\label{s:polar}
+For a fixed $k$-frame and residual, change coordinates $z=c+r v$, $v\in S^{k-1}$, $r\ge0$. Lebesgue volume is $r^{k-1}dr\,dS(v)$. Integrating $e^{-\|z\|^2/2}$ over all space gives $(2\pi)^{k/2}=\omega_{k-1}\int_0^\infty e^{-r^2/2}r^{k-1}dr$. Substitute $s=r^2/2$ to get $2^{k/2-1}\Gamma(k/2)$, hence $\omega_{k-1}=2\pi^{k/2}/\Gamma(k/2)$. For uniform direction $V$, the sliced probability is
+\[
+ q_\theta=\E_V\left[\omega_{k-1}\int_0^{\rho_\theta(V)}\varphi_k(c+rv)r^{k-1}dr\right].
+\]
+The centre is fixed locally in $\theta$. The fundamental theorem and chain rule give the differentiand
+$\omega_{k-1}\varphi_k(c+\rho v)\rho^{k-1}\rho'$, where $\rho'=-r_\theta/r_\rho$ for transverse smooth defining function $r$. Dominating radial difference quotients and taking expectation over residual and direction proves M Eq. (10), Theorem 6. For a moving centre a derivative of the integrand is required too; the displayed formula does not cover it.
+
+At a collapsing ball or ellipsoid with squared radius $a$, Gaussian density is bounded, so radial mass is $O(a_+^{k/2})$. In the fixed-centre quadratic case, the derivative for $a>0$ is bounded by a constant times $a^{k/2-1}$. Extension by zero is locally Lipschitz when $k\ge2$; for $k>2$ it is differentiable at zero with derivative zero, whereas at $k=2$ its right derivative can be positive and its left derivative zero. Thus Lipschitz is not the same as $C^1$. At $k=1$ a nonzero density at the centre gives a square-root singularity.
+\subsection{Theorem 7: spherical threshold}
+Let $X$ have $r$ active coordinates. A $k$-dimensional active squared radius $S$ has density from the preceding polar volume and $ds=2r\,dr$:
+\[
+ f_k(s)=\frac{s^{k/2-1}e^{-s/2}}{2^{k/2}\Gamma(k/2)},\quad s>0.
+\]
+The residual $Q$ has $r-k$ degrees of freedom and is independent of $S$; $Q=0$ if $k=r$. For $Q\ne t$, the conditional probability is $F_k((t-Q)_+)$ (zero for $Q\ge t$), giving $C_k=\ind_{Q<t}f_k(t-Q)$. For $k<r$, integrate against $f_{r-k}(q)$:
+\begin{align*}
+ \E C_k&=\frac{e^{-t/2}}{2^{r/2}\Gamma(k/2)\Gamma((r-k)/2)}
+ \int_0^t (t-q)^{k/2-1}q^{(r-k)/2-1}dq\\
+ &=\frac{e^{-t/2}t^{r/2-1}}{2^{r/2}\Gamma(r/2)}=f_r(t)=p'(t).
+\end{align*}
+The substitution $q=tu$ gives the beta integral $B(a,b)=\Gamma(a)\Gamma(b)/\Gamma(a+b)$, itself obtained by transforming two independent gamma integrals to sum and proportion. This proves unbiasedness directly even without a uniform conditional differentiation envelope.
+
+At fixed $t>0$, $f_{r-k}$ is positive and continuous near $t$. With $a=t-q$, the local $p$th-moment integral is bounded above and below by positive multiples of $\int_0^\epsilon a^{p(k/2-1)}da$. Its antiderivative is $a^{1+p(k/2-1)}/[1+p(k/2-1)]$ except at exponent $-1$, when it is $\log a$. For $k=1$ and $p\ge1$ this is finite exactly for $p<2$, yielding infinite second moment. More precisely for $k=1$, a truncated second moment is $f_{r-1}(t)(2\pi)^{-1}\log(1/\epsilon)+O(1)$ as $\epsilon\downarrow0$, since $f_1(a)^2=e^{-a}/(2\pi a)$ and $f_{r-1}$ is smooth near positive $t$. For $k\ge2$ $f_k$ is bounded on $[0,t]$; $f_2(a)=e^{-a/2}/2\le1/2$. At $k=r$ the estimator is exactly $f_r(t)$. Embedding into larger dimension changes no distribution.
+\subsection{Theorem 8: ellipsoidal thresholds}
+Let $H=X^\top QX$, $Q\succeq0$ and $X=Y+Uz$ with $B=U^\top QU\succ0$. Define $b=U^\top QY$, $q=Y^\top QY$. Expand and complete:
+\begin{align*}
+ H&=z^\top Bz+2b^\top z+q\\
+ &=(z+B^{-1}b)^\top B(z+B^{-1}b)+q-b^\top B^{-1}b.
+\end{align*}
+The residual minimum $q-b^\top B^{-1}b\ge0$ since $H\ge0$. Write $a=t-q+b^\top B^{-1}b$, $c=-B^{-1}b$. For $a>0$ set $z=c+B^{-1/2}rv$; the Jacobian is $1/\sqrt{\det B}$ times the radial Jacobian and upper radius $\sqrt a$. Since $a'=1$, $(\sqrt a)'=1/(2\sqrt a)$. Consequently
+\[
+ C=\frac{\omega_{k-1}}{2\sqrt{\det B}}\varphi_k(c+B^{-1/2}\sqrt a,v)
+ a^{k/2-1}\ind_{a>0}.
+\]
+Using $0<a\le t$ and maximum density $(2\pi)^{-k/2}$ gives exactly M's bound. In $k=2$ it simplifies to $1/(2\sqrt{\det B})$. Local domination on $t\pm\epsilon$ follows by replacing $t$ with $t+1$ in the bound and using the collapse Lipschitz estimate. The residual minimum is a positive semidefinite quadratic form of residual Gaussian coordinates: diagonalise it, giving either zero identically or a sum of weighted independent squares with a density (convolution). It therefore has no atom at positive $t$. Unbiasedness follows by dominated differentiation, including switching empty slices. For independent frames the second moment is bounded by the expectation of the squared bound, finite if $\E[(\det B)^{-1}]<\infty$. Uniform positive eigenvalue bounds imply this for fixed $k$ and $t$. If $Q$ itself depends on $\theta$, use the general chain $\partial_\theta H=X^\top\dot QX$ holding $X$ fixed; derivative of the centre, Jacobian and radius would all enter and no identical variance guarantee follows.
+\section{Pilot subspaces and why gradient energy is not variance}\label{s:pilot}
+For independent pilot projector $P$, if $\E[C_P\mid P]=S$ and $C_P\in L^1$, the tower law gives $\E C_P=S$. In $L^2$, total variance yields $\Var(C_P)=\E\Var(C_P\mid P)+\Var(S)=\E\Var(C_P\mid P)$. For $N$ independent evaluation paths conditional on that pilot, the cross covariances are zero conditionally, hence the variance of the mean is $\E\Var(C_P\mid P)/N$. Independence does not establish conditional unbiasedness: it must be proved for almost all frames.
+
+For gradient covariance $S_N=N^{-1}\sum_i g_i g_i^\top$, diagonalise with decreasing eigenvalues $\lambda_i$. Then $\tr(PS_N)=\sum_i\lambda_i w_i$, where $w_i=\|Pe_i\|^2\in[0,1]$ and $\sum w_i=k$. Subtracting this sum from $\sum_{i\le k}\lambda_i$ gives at least $\lambda_k[\sum_{i\le k}(1-w_i)-\sum_{i>k}w_i]=0$. Thus leading eigenvectors maximise gradient energy \cite{constantine,liuowen}, not the boundary estimator variance.
+
+For $F_\theta=e^{\beta X_2}(X_1-\theta)$, at zero
+\[
+ \nabla F=(e^{\beta X_2},\beta X_1 e^{\beta X_2}),\quad \dot F=-e^{\beta X_2}.
+\]
+The Gaussian moment generating function is $\E e^{sX}=e^{s^2/2}$ by completing the square, hence the gradient covariance diagonal entries are $e^{2\beta^2}$ and $\beta^2e^{2\beta^2}$; the off-diagonal vanishes because $\E X_1=0$. For $\beta>1$ the leading direction is $e_2$, but the event is $X_1\le\theta$. Integrating $X_2$ leaves an indicator, with almost-sure derivative zero although $p'(\theta)=\phi(\theta)$. Integrating $X_1$ instead is exact. This illustrates the nonmonotone or ineffective preintegration issue \cite{gilbert}. Independently training each fold of a cross-fitted scheme on other folds preserves conditional unbiasedness of each held-out mean, but overlapping training sets produce dependent fold estimates; their variance includes cross-fold covariances.
+\section{Common-margin polyhedra and increasing rank}\label{s:margin}
+For fixed unit normals $a_j$ and $m=\min_j|a_j^\top h_0|>0$, perturb $h_0$ to $h=(h_0+\epsilon\xi)/\|h_0+\epsilon\xi\|$ with $\|\xi\|\le1$, $0\le\epsilon<m$. Reverse triangle yields $|a_j^\top(h_0+\epsilon\xi)|\ge m-\epsilon$ and ordinary triangle gives denominator at most $1+\epsilon$; hence the ratio is at least $c=(m-\epsilon)/(1+\epsilon)>0$. The denominator cannot vanish since $\epsilon<m\le1$.
+
+For Lipschitz thresholds with common constant $L$, fixed slopes $|\alpha_j|\ge c$ give each endpoint candidate Lipschitz constant $L/c$. Finite min and max preserve this bound because $|\min f_j(t)-\min f_j(s)|\le\max |f_j(t)-f_j(s)|$. The positive-part map is 1-Lipschitz, $\Phi$ has Lipschitz constant $1/\sqrt{2\pi}$, so $q=[\Phi(b)-\Phi(a)]_+$ has constant $2L/(c\sqrt{2\pi})$. This is a deterministic envelope for one-sided and (when existing) two-sided difference quotients; dominated convergence gives the corresponding probability derivative. Squaring gives variance at most $2L^2/(\pi c^2)$, independent of $n,d,M$ provided $L,c$ truly are uniform. Ties require the directional rules of Sec. \ref{s:chord}; for constraints $X\le\theta$ and $X\le-\theta$, $p(\theta)=\Phi(-|\theta|)$ has opposite left and right derivatives at zero.
+
+For construction, finitely many orthogonal hyperplanes cannot cover the span. For $g\sim N(0,I_r)$ and $\eta=1/(4M)$, each $a_j^\top g\sim N(0,1)$, so $\Pp(|a_j^\top g|<\eta)\le2\eta/\sqrt{2\pi}$. Sum over faces gives $\sqrt{2/\pi}/4$. Markov gives $\Pp(\|g\|>2\sqrt r)\le1/4$ since $\E\|g\|^2=r$. On the complement of both bad events $g/\|g\|$ has margin at least $1/(8M\sqrt r)$, and acceptance probability exceeds $1/2$. Independent proposals have geometric mean count less than two; the margin lower bound itself shrinks with $M,r$. A dense set of normals on a circle illustrates why a uniform margin cannot be presumed.
+
+In M's increasing rank example $X_0+\rho X_j\le b_M+\theta$, the unit normal is $(e_0+\rho e_j)/\sqrt{1+\rho^2}$ with common projection $1/\sqrt{1+\rho^2}$. With $Q=\max_{1\le j\le M}X_j$,
+\[
+ q=\Phi(b_M+\theta-\rho Q),\quad C=q'=\phi(b_M+\theta-\rho Q),\quad \Var C\le 1/(2\pi).
+\]
+Independence yields $\Pp(Q\le z)=\Phi(z)^M$. Differentiating in $z$ gives density $M\phi(z)\Phi(z)^{M-1}$. For $U\sim U(0,1)$, $Q=\Phi^{-1}(U^{1/M})$ has this exact law; no general correlated maximum admits this inversion. This is a genuinely growing active rank example, not fixed-rank dimension compression.
+\section{Residual flux and explicit localised divergence}\label{s:flux}
+For M Theorem 11, let $u$ be the full divergence field satisfying $\langle Df,u\rangle=\dot f$ near the level and $T=I\delta(u)\in L^2$. With bounded smooth residual test $\psi(Y)$, use the product rule
+\[
+ D(\psi H_\epsilon(f))=H_\epsilon(f)D_Y\psi+\psi H'_\epsilon(f)Df.
+\]
+Apply the adjoint and then take limits (weighted derivative convergence is assumed, $u,\delta(u)$ integrable, no boundary atom):
+\begin{align*}
+ \E[\psi T]&=\E[\psi q']+\E\langle D_Y\psi,I\Pi_Y u\rangle\\
+ &=\E[\psi q']+\E\langle D_Y\psi,m\rangle,\qquad
+ m=\E[I\Pi_Yu\mid Y].
+\end{align*}
+Jensen gives $m\in L^2$ and $\E[T\mid Y]-q'\in L^2$ by the hypotheses. The last equality is the defining bounded-functional property for $m\in\mathrm{Dom}(\delta_Y)$; density of cylindrical tests gives uniqueness, hence M Eq. (11): $\E[T\mid Y]=q'+\delta_Y(m)$. Conditional expectation equals $q'$ iff the divergence vanishes; zero residual component is sufficient. It is not necessary that the entire flux be zero.
+
+For $f=y+z-\theta$, $Df=(1,1)$, $u=(-1/2,-1/2)$, $\delta(u)=-(y+z)/2$. Given $Y=y$ the event is $z\le\theta-y$. Thus
+\[
+ \E[T\mid Y=y]=\frac{\phi(\theta-y)-y\Phi(\theta-y)}2,
+ \qquad q'=\phi(\theta-y).
+\]
+Here $m(y)=-\Phi(\theta-y)/2$, so $m'(y)=\phi(\theta-y)/2$ and
+$\delta_Y(m)=ym-m'=-(y\Phi(\theta-y)+\phi(\theta-y))/2$.
+Adding to $q'$ recovers the full conditional score exactly. This shows why a projected estimator cannot automatically be called Rao--Blackwellisation of the canonical full score.
+
+\subsection{Proposition 12: differentiating the localised quadratic field}
+Set $H=x^\top Qx$, $v=Qx$, $J=x^\top Q^2x=\|v\|^2$ for symmetric positive semidefinite $Q$. The ordinary gradients are $\nabla H=2v$, $\nabla J=2Q^2x$. For $u=-\chi(H)v/(2J)$, direct product and quotient rules yield
+\begin{align*}
+ \operatorname{div}u
+ &=-\frac{\chi'(H)(2v\cdot v)}{2J}
+   -\frac{\chi(H)\tr Q}{2J}
+   +\frac{\chi(H)v\cdot 2Q^2x}{2J^2}\\
+ &=-\chi'(H)-\frac{\chi(H)\tr Q}{2J}
+   +\frac{\chi(H)x^\top Q^3x}{J^2},\\
+ x\cdot u&=-\chi(H)H/(2J),\\
+ \delta(u)&=\chi'(H)+\frac{\chi(H)(\tr Q-H)}{2J}
+             -\frac{\chi(H)x^\top Q^3x}{J^2}.
+\end{align*}
+Choose a smooth compactly supported $\chi$ on $(0,\infty)$ equal to one near $t>0$, and set $u=0$ where $J=0$. The minimum positive eigenvalue gives $J\ge\lambda_{\min}^+(Q) H$. On the support, positive $H$ is bounded away from zero and above; active coordinates are bounded, so $u$ and its active derivatives are bounded. Therefore $\delta(u)\in L^2$. Since $\langle DH,u\rangle=-\chi(H)$, compactly supported mollifier derivatives about $H=t$ encounter only the region where $\chi=1$. In rank $r$ on the positive eigenspace, the density is (by Sec. \ref{s:polar})
+\[
+ f_H(s)=\frac{\omega_{r-1}s^{r/2-1}}{2\sqrt{\det Q_r}}
+ \E_V\varphi_r(Q_r^{-1/2}\sqrt{s}V),\qquad s>0.
+\]
+It is continuous locally by compactness of the direction sphere and continuity of the integrand, so the approximate-identity derivative limit equals $f_H(t)$. Duality gives $p'(t)=\E[I\delta(u)]$. This establishes interchange for the full score even in rank two. Without localisation, for $Q=I_r$ the displayed divergence becomes $(r-H-2)/(2H)$ for $H>0$; the formal quotient is not automatically in the divergence domain. Localisation does not establish projected finite variance near grazing.
+\section{Covariance and jump sensitivities}\label{s:cov}
+For $X\sim N(0,\Sigma_\theta)$, $\Sigma$ positive definite,
+\[
+ \log f=-\tfrac d2\log(2\pi)-\tfrac12\log\det\Sigma-\tfrac12x^\top\Sigma^{-1}x.
+\]
+Differentiate $\Sigma\Sigma^{-1}=I$ to get $(\Sigma^{-1})'=-\Sigma^{-1}\dot\Sigma\Sigma^{-1}$. Factor $\det(\Sigma+t\dot\Sigma)=\det\Sigma\det(I+t\Sigma^{-1}\dot\Sigma)$; by the permutation expansion $\det(I+tA)=1+t\tr A+O(t^2)$. Consequently $(\log\det\Sigma)'=\tr(\Sigma^{-1}\dot\Sigma)$, and
+\[
+ L=\tfrac12[x^\top\Sigma^{-1}\dot\Sigma\Sigma^{-1}x-\tr(\Sigma^{-1}\dot\Sigma)].
+\]
+For fixed event $A$, $f'=fL$; local positive definiteness gives an integrable Gaussian-polynomial envelope, hence $p'=\E[I_A L]$. Whiten $Z=\Sigma^{-1/2}X$ and diagonalise $B=\Sigma^{-1/2}\dot\Sigma\Sigma^{-1/2}$. Then $L=\frac12\sum\lambda_j(Z_j^2-1)$ in independent rotated coordinates. Gaussian integration by parts gives $\E Z^{m}=(m-1)\E Z^{m-2}$ for even $m\ge2$, giving $\E Z^2=1$ and $\E Z^4=3$. Thus $\E L=0$, $\Var L=\tr(B^2)/2$, and $\Var(I_A L)\le\E L^2$. See \cite{glasserman,glynn}.
+\subsection{Theorem 13: square-summable perturbations}
+For variance $1+\theta a_j$ the one-coordinate density ratio is
+\[
+ r_{j,\theta}=(1+\theta a_j)^{-1/2}
+ \exp\left(\frac{\theta a_j X_j^2}{2(1+\theta a_j)}\right).
+\]
+It has mean one. Since $\E e^{sX^2}=(1-2s)^{-1/2}$ for $s<1/2$ by Gaussian integration,
+\[
+ \E r_{j,\theta}^2=(1+\theta a_j)^{-1}
+ \left(1-\frac{2\theta a_j}{1+\theta a_j}\right)^{-1/2}
+ =(1-\theta^2 a_j^2)^{-1/2}.
+\]
+Take $|\theta|\sup|a_j|<1$. Independence makes $R_{m,\theta}=\prod_{j\le m}r_{j,\theta}$ a mean-one martingale. Its squared moment is the product of the preceding factors. As $\sum a_j^2<\infty$, the $a_j$ are bounded and $\sum a_j^4<\infty$. Taylor expansion of $-\log(1-x)$ with remainder bounded by a constant times $x^2$ for $x\in[0,1/2]$ yields
+\[
+ \log\E R_{m,\theta}^2=\tfrac12\theta^2\sum_{j\le m}a_j^2+O(\theta^4)
+\]
+uniformly in $m$. The martingale converges in $L^2$ to $R_\theta$, a mean-one density with the intended finite marginals. The series $L_m=\frac12\sum_{j\le m}a_j(X_j^2-1)$ converges in $L^2$ by independent centred summands and square summability; put $V=\E L^2=\frac12\sum a_j^2$. Under the tilted law $\E_\theta X_j^2=1+\theta a_j$, so $\E[R_{m,\theta}L_m]=\theta\sum_{j\le m}a_j^2/2$. Taking $L^2$ limits gives $\E[R_\theta L]=\theta V$. Exponentiating the log expansion yields $\E R_\theta^2=1+\theta^2 V+O(\theta^4)$. Expand:
+\begin{align*}
+ \E(R_\theta-1-\theta L)^2
+ &=\E R_\theta^2+1+\theta^2V-2\E R_\theta
+ -2\theta\E[R_\theta L]+2\theta\E L\\
+ &=\E R_\theta^2-1-\theta^2 V=O(\theta^4).
+\end{align*}
+Thus $(R_\theta-1)/\theta\to L$ in $L^2$ with norm error $O(|\theta|)$; Cauchy--Schwarz allows differentiation of $\E[I_A R_\theta]$. This proves $p'(0)=\E[I_A L]$ and $\Var(I_A L)\le V$. If $a_j=1$ for every $j$, the information is $m/2$ and distinct infinite product scales are singular by the strong law for their empirical mean squared coordinates. No universal density score exists.
+
+\subsection{Referee extension: non-diagonal Hilbert--Schmidt direction}
+Let $C_0$ be trace-class positive covariance on a separable Hilbert space, injective on its support, and $C_\theta=C_0^{1/2}(I+\theta K)C_0^{1/2}$ for fixed self-adjoint Hilbert--Schmidt $K$ on the whitened coordinate space. For $|\theta|\|K\|_{op}<1$ the middle factor is boundedly positive. Compact self-adjoint spectral theorem gives an orthonormal eigenbasis $e_j$, including kernel, with $Ke_j=a_je_j$, $\sum a_j^2=\|K\|_{HS}^2$. On independent product coordinates $X_j$, the series $\sum C_0^{1/2}e_j X_j$ converges in the state Hilbert space in $L^2$ and almost surely by the martingale theorem, since $\sum\|C_0^{1/2}e_j\|^2=\tr C_0$. Under tilted product law, bounded variances also give convergence, with covariance $C_\theta$. Pull back any fixed measurable state event to coordinate space and use the preceding density result:
+\[
+ p'(0)=\E\left[I_A\tfrac12\sum_j a_j(X_j^2-1)\right],
+ \qquad \Var(I_A L)\le\tfrac12\|K\|_{HS}^2.
+\]
+The score is the centred second Gaussian chaos associated with $K$. This proves the affine covariance-path extension, not arbitrary nonlinear paths or singular covariance changes. Identity covariance in infinite dimension is not treated as a Hilbert-valued Gaussian. Gaussian equivalence context: Feldman--H\'ajek conditions in \cite{stuart}; density differentiability here follows the explicit calculation above.
+\subsection{Poisson rate score}
+For $N\sim\operatorname{Pois}(\lambda T_0)$, $p_n=e^{-\lambda T_0}(\lambda T_0)^n/n!$, differentiation gives $p'_n=p_n(n/\lambda-T_0)$. With fixed event and conditional path laws, $p'=\sum b_n p_n'=\E[I(N/\lambda-T_0)]$, where $b_n=\Pp(A\mid N=n)$. On $0<a\le\lambda\le b$, the derivative is bounded by $(n/a+T_0)(bT_0)^n/n!$, a summable sequence. From $\E s^N=e^{\lambda T_0(s-1)}$, differentiating at one gives $\E N=\lambda T_0$, $\E N(N-1)=(\lambda T_0)^2$, hence $\Var N=\lambda T_0$. The score is centred with variance $T_0/\lambda$. Conditional Gaussian integration replaces $I$ by its conditional probability given jumps, an exact Rao--Blackwellisation. Joint parameter changes in independent Gaussian variance and rate give sum $L+\lambda'(N/\lambda-T_0)$ by the product rule for densities. Their centred independent covariance is zero, so total score variance $V+(\lambda')^2T_0/\lambda$ bounds the indicator-weighted variance. Explicit parameter dependence, changing marks, state-dependent intensity and infinite activity require separate analysis \cite{glynn}.
+\section{Synthetic benchmarks and numerical error}\label{s:bench}
+\subsection{Original three-factor and curved tests}
+For $b=(0.25,0.7,1.1)$, $p(\theta)=\prod_{j=1}^3\Phi(b_j/\theta)$, $\theta>0$. Product and chain rule give
+\[
+ p'(\theta)=-\sum_j\frac{b_j}{\theta^2}\phi(b_j/\theta)\prod_{\ell\ne j}\Phi(b_\ell/\theta).
+\]
+At one, factor the product to obtain M's formula. Covariance $\theta^2 I_D$ gives full score $\|X\|^2-D$ at one; the independent nuisance score $R=\sum_{j>3}(X_j^2-1)$ has mean zero and variance $2(D-3)$. Conditional expectation removes $R$ from $I(S_3+R)$, and expanding variance gives $\Var(IS_3)+\Pp(I=1)2(D-3)$ because the cross covariance vanishes. Along $h=(1,1,1)/\sqrt3$, the upper endpoint is $\sqrt3\min_j(b_j/\theta-v_j)$; the unique active derivative is $-\sqrt3 b_j/\theta^2$. Bounded threshold derivatives near one give the chord envelope.
+For the original rank-three quadratic threshold $t=3$, the target is $f_3(3)\simeq0.15418$. The one-dimensional chord uses a fixed active coordinate in the implementation; the two-dimensional pair uses a separate pilot SVD of $2AA^\top X$. By rotational invariance the respective residual squared norms are $\chi_2^2$ and $\chi_1^2$; the all-active integral is deterministic. The truncated logarithmic moment is derived in Sec. \ref{s:polar}.
+\subsection{Extended cases A--F}
+\begin{longtable}{p{.18\textwidth}p{.71\textwidth}}
+\toprule Case & Exact target and calculation\\\midrule\endhead
+A & $p(\theta)=\Phi(\theta)$, so $p'=\phi(0.4)$. Score $-XI$ and uniform direction second moment are derived in Sec. \ref{s:chord}; jitter in Sec. \ref{s:margin}.\\
+B & $p'(r)=f_r(r)$ for $r=2,4,8$: respectively $0.18394,0.13534,0.09768$. One-dimensional conditioning is infinite-variance; two-dimensional bounded, all-active exact.\\
+C & For $B=\mathrm{diag}(1,1/\kappa)$, $t=1$, put $v=(\cos\alpha,\sin\alpha)$. The polar formula gives $\sqrt\kappa\exp[-(\cos^2\alpha+\kappa\sin^2\alpha)/2]/2$, averaged against $d\alpha/(2\pi)$. The pointwise bound $\sqrt\kappa/2$ gives variance bound $\kappa/4$, not exact variance.\\
+D & $\rho=0.5$, $b_M=\rho\Phi^{-1}(0.5^{1/M})$ implies $\Pp(\rho Q\le b_M)=1/2$. Exact derivative at zero is $\int_0^1\phi(b_M-\rho\Phi^{-1}(u^{1/M}))du$ by inversion in Sec. \ref{s:margin}. Shift score $-X_0I$.\\
+E & $p(\theta)=\Phi(0.8(1+\theta)^{-1/2})$, hence $p'(0)=-0.8\phi(0.8)/2\simeq-0.11588$. First-coordinate variance score $(X_1^2-1)/2$.\\
+F & $p(\lambda)=e^{-\lambda T_0}$, hence $p'=-T_0e^{-\lambda T_0}=-1.5e^{-3}\simeq-0.07468$. The score $I(N/\lambda-T_0)$ equals $-T_0I$ on this event.\\\bottomrule
+\end{longtable}
+\subsection{Finite differences and budget}
+For $N$ iid estimates with bias $b$ and variance $v$, expand around their expectation to obtain $\mathrm{MSE}=b^2+v/N$. If setup cost is $a$ and evaluation cost $c$, $N=\lfloor(B-a)/c\rfloor$ provided one evaluation fits; ignoring integer rounding gives M's risk model $b^2+cv/(B-a)$. Across $R$ replicates, empirical RMSE is $[R^{-1}\sum_i(\bar C_i-S)^2]^{1/2}$; grand-mean MCSE is replicate sample SD divided by $\sqrt R$; within-replicate plug-in SE is sample SD divided by $\sqrt N$. Coverage is fraction of nominal intervals hitting exact target; descriptive only for infinite variances.
+
+For central CRN FD $C=(I_{\theta+h}-I_{\theta-h})/(2h)$, Taylor expansion under bounded third derivative gives absolute bias at most $h^2\sup|p'''|/6$. Its squared indicator difference is exactly the crossing indicator, so $\E C^2=\Pp(I_{\theta+h}\ne I_{\theta-h})/(4h^2)$. Nested events with locally Lipschitz probability have crossing probability $|p(\theta+h)-p(\theta-h)|=O(h)$, hence variance $O(1/h)$. Nonnested events need independent crossing control. Common random numbers alone do not imply this result \cite{glasserman,glynn,giles}.
+\section{Parametric battery dispatch and referee audit}\label{s:lp}
+For fixed dispatch polytope $\mathcal X$ and prices $p=y+sh$, $V(s)=\max_{x\in\mathcal X}[(y+sh-c)^\top x]$ is convex as a maximum of affine functions. Its sublevel is an interval. Locate a feasible point or minimise the convex one-dimensional value function; bracket each finite boundary with an infeasible point. Evaluate $V$ by the LP solver, without vertex enumeration. Bisection preserves each bracket and reduces initial width by $2^{-n}$ after $n$ steps. At a transverse differentiable endpoint $V_s=h^\top x^*$ by the fixed-polytope envelope result; for changing price $V_\theta=(\partial_\theta p)^\top x^*$. The endpoint derivative is $(K'-V_\theta)/V_s$. Specifically for $P_\sigma=\mu+\sigma(y+sh)$, $V_s=\sigma h^\top x^*$ and $V_\sigma=(y+sh)^\top x^*$. At ties apply the directional max rule. A revenue floor $V\ge K$ may give two intervals; differentiate each or use the complement where there is no boundary atom. Brackets, unbounded sides, numerical tolerances and infeasibility need explicit treatment. No new multi-period solver benchmark or market-data validation was performed.
+
+The referee's mathematical concerns are addressed in Secs. \ref{s:envelope} (fixed-polytope envelope), \ref{s:chord} (zero slopes), \ref{s:polar} (collapse: Lipschitz is not automatically $C^1$), \ref{s:cov} (non-diagonal affine covariance), and \ref{s:limit} (crease and multi-trigger chord convergence). The main manuscript is unchanged; its malformed conclusion references should be corrected to M Eqs. (2) and (4), ties should reference Theorem 10, Case D should use lowercase after the semicolon, and the one-dimensional fixed versus two-dimensional pilot distinction should be explicit. Authorship, affiliations, archived code link and operational benchmark remain submission tasks.
+\section{Additional deductions from the second referee note}
+\subsection{Exact crease distribution}
+For the two-trigger example in Sec. \ref{s:limit}, integrating on both half-spaces against a smooth compactly supported test $\psi$ gives the full identity
+\[
+ \E\langle D\psi,u\rangle
+ =\E[-\psi\max(X_1,X_2)]+
+ \sqrt2\int_{x_1=x_2}\psi(x)\,d\sigma_\gamma(x).
+\]
+The outward normal on $x_1>x_2$ is $-n$, so the boundary term for $u=-e_1$ is $1/\sqrt2$; the other half-space gives the same sign. The surface functional is unbounded on $L^2(\gamma)$ by the shrinking-tube argument. This verifies failure of the canonical divergence domain, not merely failure of a variance bound. A different smooth field, when available, is not ruled out.
+
+\subsection{Sharp marginal tail of the random chord}
+Set $c=|h_1|$ with density $g_D(c)$, $g_D(0)>0$ for fixed $D\ge2$, and $a_0=(2\pi)^{-1/2}$. With the notation of Sec. \ref{s:chord},
+\[
+ C>x\iff 0<c<a_0/x,\qquad
+ |V-\theta|<c\sqrt{2\log(a_0/(xc))}.
+\]
+Integrate the conditional normal probability against $g_D$. Substituting $c=u/x$ gives
+\begin{align*}
+ x^2\Pp(C>x)&=\int_0^{a_0}g_D(u/x)x\!
+ \int_{\theta-(u/x)\sqrt{2\log(a_0/u)}}^{\theta+(u/x)\sqrt{2\log(a_0/u)}}
+ \frac{\phi(v/\sqrt{1-u^2/x^2})}{\sqrt{1-u^2/x^2}}\,dv\,du\\
+ &\longrightarrow 2g_D(0)\phi(\theta)\int_0^{a_0}u\sqrt{2\log(a_0/u)}\,du\\
+ &=g_D(0)\phi(\theta)a_0^2\sqrt\pi/2=:K_D(\theta)>0 .
+\end{align*}
+For sufficiently large $x$, $g_D(u/x)$ and the conditional Gaussian density are uniformly bounded near zero, and $u\sqrt{2\log(a_0/u)}$ is integrable. This supplies domination. For the last equality let $u=a_0e^{-s}$ and integrate $a_0^2\sqrt2\int_0^\infty e^{-2s}s^{1/2}ds=a_0^2\sqrt\pi/4$. Consequently $\Pp(C>x)\sim K_D/x^2$. For $M$ large, $\E[C^2\ind_{C\le M}]=2\int_0^M x\Pp(C>x)dx-M^2\Pp(C>M)\sim 2K_D\log M$. The absolute projection density at zero is $g_D(0)=2\Gamma(D/2)/(\sqrt\pi\Gamma((D-1)/2))$, growing as $\sqrt{2D/\pi}$ (gamma ratio asymptotic). This explains slow growth of observed second moments with increasing truncation and dimension. It does not imply an exact finite-$N$ SE scaling law. In particular the untruncated iid sample mean has infinite population variance for every finite $N$ (nonnegative summands). Do not describe $\log N/N$ as its actual variance or claim ordinary normal confidence-interval validity.
+
+\subsection{Single convex revenue floor and certified numerical error}
+For a single fixed-polytope revenue floor, $\{s:V(s)<K\}$ is a single open interval, possibly empty, all real or unbounded. Its complement has at most two rays with conditional mass $1-[\Phi(b)-\Phi(a)]$ and derivative $-\phi(b)b'+\phi(a)a'$ under the chord hypotheses. This treats the strict sublevel exactly even if a plateau lies at $K$; using a non-strict cap instead requires control of equality mass. Several reversed constraints may create more components.
+
+A certified LP value interval of width $\epsilon_{LP}$ allows an infeasible/feasible decision only if its entire interval is above/below $K$. Suppose on the root bracket the value is monotone with absolute slope at least $c>0$, and a numerical endpoint $\tilde s$ has certified $|V(\tilde s)-K|\le\epsilon_V$. The mean value bound gives $|\tilde s-s|\le\epsilon_V/c$; a certified bracket alone gives error at most its width $\epsilon_r$. If both endpoint speeds are evaluated with error $|\tilde s'-s'|\le\epsilon_d$ and $|s'|\le A/c$, then
+\[
+ |\phi(\tilde s)\tilde s'-\phi(s)s'|
+ \le\frac{\epsilon_d}{\sqrt{2\pi}}+
+ \frac{A}{c\sqrt{2\pi e}}|\tilde s-s|.
+\]
+This uses $\sup|\phi'|=1/\sqrt{2\pi e}$ (maximise $x e^{-x^2/2}$ for $x\ge0$). If approximate slopes/numerators satisfy $|\tilde V_s-V_s|\le\epsilon_s<c/2$, $|\tilde r_\theta-r_\theta|\le\epsilon_a$, the quotient algebra gives
+\[
+ \epsilon_d\le 2\epsilon_a/c+2A\epsilon_s/c^2 .
+\]
+Sum over endpoints and take expectation if these error bounds are integrable. LP dual-gap alone does not certify the exact optimiser or a slope error near ties; thus the proposed universal $O(\epsilon_r+\epsilon_{LP}/c^2)$ bias bound needs further assumptions, not merely a dual gap. The number of bisections is determined by the initial bracket and target tolerance, not a fixed universal LP-call count.
+
+\subsection{Quantitative cross-fitting under explicit mean-square stability}
+Let fixed $K_f$ folds of comparable size $n_m\asymp N$ use independent held-out data $Y_i$ and out-of-fold projector $\widehat P_m$. Suppose $C(Y,P)$ is unbiased for each admissible $P$, with
+$\E_Y|C(Y,P)-C(Y,P_*)|^2\le L^2\|P-P_*\|_F^2$ on the same base noise coupling, and $\E\|\widehat P_m-P_*\|_F^2=O(N^{-1})$. These are mean-square hypotheses, stronger than a mere $O_p$ spectral-gap rate. For sample covariance pilots the latter bound can be obtained with finite fourth gradient moment and positive population spectral gap via the Davis--Kahan projector perturbation estimate \cite{yu}, with the bad event controlled by Markov's inequality; admissibility of learned frames remains necessary.
+Define $D_m=n_m^{-1}\sum_{i\in m}[C(Y_i,\widehat P_m)-C(Y_i,P_*)]$. Conditional on training, held-out differences are independent and have mean zero, so
+\[
+ \E D_m^2\le n_m^{-1}L^2\E\|\widehat P_m-P_*\|_F^2=O(N^{-2}).
+\]
+Thus $D_m=O_{L^2}(N^{-1})$. Oracle fold means are independent, variance $O(N^{-1})$ when $C(Y,P_*)\in L^2$. Expanding cross-fold covariance and applying Cauchy--Schwarz gives $O(N^{-3/2})+O(N^{-2})$. The full weighted mean differs from its iid oracle by $O_{L^2}(N^{-1})$, so the usual oracle CLT transfers by Slutsky at fixed fold count. Average squared observation differences tend to zero in probability by the Lipschitz hypothesis and Markov; Cauchy--Schwarz and the oracle LLN then give consistency of the pooled sample variance. These are sufficient conditions, not verified for all moving-boundary estimators.
+
+\subsection{Residual Cameron--Martin importance sampling}
+Choose deterministic $g\perp h$ (or independently frozen) in the residual Cameron--Martin space. Under the shifted residual law, generate $Y_\eta=Y+\eta i(g)$ from unshifted $Y$. The conditioned coordinate $Z$ remains independent standard Gaussian. The density of the original residual law relative to the shifted law, evaluated at this generated point, is
+\[
+ w(Y_\eta)=\exp[-\eta W_Y(g)-\eta^2\|g\|^2/2],
+\]
+where $W_Y(g)$ is the original, unshifted coordinate. This follows by inverting the Cameron--Martin density and evaluating at the shifted point, where $W(g)=W_Y(g)+\eta\|g\|^2$. Hence $\E[C(Y_\eta)w(Y_\eta)]=\E C(Y)=p'$ for an integrable valid chord estimator. If $|C|\le M$, then $\E[C(Y_\eta)^2 w(Y_\eta)^2]\le M^2e^{\eta^2\|g\|^2}$ by Gaussian exponential moments. This proves compatibility and a finite bound, not a guaranteed variance improvement or bounded relative error as the event becomes rare. The tilting direction and magnitude must be validated against the weighted second moment; a residual shift cannot change a purely conditioned rare threshold.
+
+\begin{thebibliography}{99}
+\bibitem{nualart} D. Nualart. \emph{The Malliavin Calculus and Related Topics}, 2nd ed. Springer, 2006. \url{https://doi.org/10.1007/3-540-28329-3}. Chain rule, divergence, Wiener calculus.
+\bibitem{fournie} E. Fourni\'e, J.-M. Lasry, J. Lebuchoux, P.-L. Lions and N. Touzi. Applications of Malliavin calculus to Monte Carlo methods in finance. \emph{Finance and Stochastics}, 3:391--412, 1999. \url{https://ideas.repec.org/a/spr/finsto/v3y1999i4p391-412.html}.
+\bibitem{glasserman} P. Glasserman. \emph{Monte Carlo Methods in Financial Engineering}. Springer, 2004. \url{https://doi.org/10.1007/978-0-387-21617-1}. Conditional simulation, scores, finite differences.
+\bibitem{celada} P. Celada and A. Lunardi. Traces of Sobolev functions on regular surfaces in infinite dimensions. \emph{J. Funct. Anal.}, 266:1948--1987, 2014. \url{https://doi.org/10.1016/j.jfa.2013.11.013}.
+\bibitem{federer} H. Federer. \emph{Geometric Measure Theory}. Springer, 1969. Area and coarea.
+\bibitem{bonnans} J. F. Bonnans and A. Shapiro. \emph{Perturbation Analysis of Optimization Problems}. Springer, 2000. \url{https://doi.org/10.1007/978-1-4612-1394-9}.
+\bibitem{clarke} F. H. Clarke. \emph{Optimization and Nonsmooth Analysis}. SIAM, 1990. Nonsmooth max and subgradient rules.
+\bibitem{blackwell} D. Blackwell. Conditional expectation and unbiased sequential estimation. \emph{Ann. Math. Stat.}, 18:105--110, 1947.
+\bibitem{constantine} P. G. Constantine. \emph{Active Subspaces: Emerging Ideas for Dimension Reduction in Parameter Studies}. SIAM, 2015.
+\bibitem{liuowen} S. Liu and A. B. Owen. Preintegration via active subspace. \emph{SIAM J. Numer. Anal.}, 61:495--514, 2023. \url{https://doi.org/10.1137/22M1479129}.
+\bibitem{gilbert} A. D. Gilbert, F. Y. Kuo and I. H. Sloan. Preintegration is not smoothing when monotonicity fails. Preprint, 2021. \url{https://arxiv.org/abs/2112.11621}.
+\bibitem{stuart} A. M. Stuart. Inverse problems: a Bayesian perspective. \emph{Acta Numerica}, 19:451--559, 2010. \url{https://doi.org/10.1017/S0962492910000061}.
+\bibitem{glynn} P. W. Glynn. Likelihood ratio gradient estimation for stochastic systems. 1990. \url{https://web.stanford.edu/~glynn/papers/1990/G90a.html}.
+\bibitem{giles} M. B. Giles. Vibrato Monte Carlo sensitivities. In \emph{Monte Carlo and Quasi-Monte Carlo Methods 2008}, Springer, 2009. \url{https://doi.org/10.1007/978-3-642-04107-5-23}.
+\bibitem{yu} Y. Yu, T. Wang and R. J. Samworth. A useful variant of the Davis--Kahan theorem for statisticians. \emph{Biometrika}, 102:315--323, 2015. \url{https://doi.org/10.1093/biomet/asv008}.
+\end{thebibliography}
+\end{document}

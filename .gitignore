@@ -1,0 +1,35 @@
+# Upstream data: downloadable, not redistributed here (see data/SOURCE.md)
+data/49_Industry_Portfolios_daily*
+data/*.csv
+data/*.zip
+data/*.CSV
+
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Lean build products
+.lake/
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

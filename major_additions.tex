@@ -1,0 +1,121 @@
+\section{Constructive uniformity for growing polyhedral systems}\label{sec:construct}
+The problem dimension, conditioning dimension and number of constraints must be distinguished. A fixed active rank is one route to dimension-robustness, but not the only one. Consider the Gaussian half-space intersection
+\[
+ A_\theta=\bigcap_{j=1}^{M}\{\langle a_j,X\rangle\le b_j(\theta)\},
+ \qquad \|a_j\|=1,
+\]
+where the $a_j$ are fixed and the scalar thresholds are uniformly locally Lipschitz with constant $L$. The normals lie in a finite-dimensional span even if the original Gaussian space is infinite-dimensional.
+\begin{theorem}[Uniform common-margin construction]\label{thm:margin}
+Let a frozen unit direction $h_0$ satisfy $m=\min_j|\langle a_j,h_0\rangle|>0$. Independently of evaluation paths select a direction
+$h=(h_0+\epsilon\xi)/\|h_0+\epsilon\xi\|$, where $\|\xi\|\le1$ and $0\le\epsilon<m$. Then
+\[
+ \min_j |\langle a_j,h\rangle|\ge c=(m-\epsilon)/(1+\epsilon)>0.
+\]
+The conditional chord probability is locally Lipschitz with constant $2L/(c\sqrt{2\pi})$. Its one-sided derivatives, when the thresholds have one-sided derivatives, give unbiased one-sided probability sensitivities. If the conditional probability is two-sided differentiable almost surely, the estimator has variance at most $2L^2/(\pi c^2)$. These bounds are uniform in $n,d,M$ along every model family with common $L$ and $c$.
+\end{theorem}
+\begin{proof}
+The projection bound follows from the triangle and reverse triangle inequalities. Given $h$ and the residual, every finite endpoint is a min or max of threshold functions divided by a slope of magnitude at least $c$. Minima and maxima preserve the common Lipschitz constant $L/c$. The chord mass is the positive part of $\Phi(b)-\Phi(a)$, which is Lipschitz with the claimed constant (and also covers empty slices). Directional derivatives of a finite minimum are the minimum of the active directional derivatives; for a maximum use the maximum. The positive part has one-sided directional derivative at a zero argument given by the positive part of its directional derivative. Dominated convergence permits expectation and differentiation. Squaring the Lipschitz bound proves the variance claim. Two-sided differentiation requires the left and right derivatives to agree, rather than arbitrarily selecting a tied index.
+\end{proof}
+For any finite set of nonzero normals a positive-margin direction exists outside the finite union of their orthogonal hyperplanes. A practical construction projects to their span (rank $r$), draws $g\sim N(0,I_r)$ and accepts $h=g/\|g\|$ if the minimum slope exceeds a specified margin. Indeed for $\eta=1/(4M)$ the union bound gives
+$\PP(\min_j|a_j^\top g|<\eta)\le\sqrt{2/\pi}/4$.
+Markov's inequality gives $\PP(\|g\|>2\sqrt r)\le1/4$.
+Thus the probability of accepting at margin $1/(8M\sqrt r)$ is at least $1-\sqrt{2/\pi}/4-1/4>1/2$, implying fewer than two proposals on average. This lower bound deteriorates with $M,r$; it is a construction, not a universal dimension-free guarantee. The relevant screening statistic is the minimum absolute slope across all potential faces, or its inverse squared (the maximum of inverse squared slopes), not the minimum inverse slope. A family of normals dense on a circle can have its best margin tend to zero.
+\paragraph{Example with genuinely increasing active rank.}
+For $M$ independent standard normals $X_j$ and a common factor $X_0$ let $X_0+\rho X_j\le b_M+\theta$, $j=1,\dots,M$, with fixed $\rho>0$. The normals have common projection $1/\sqrt{1+\rho^2}$ along $e_0$ even though their span rank grows with $M$. Conditioning on all residual factors gives
+\[
+ C_M=\phi(b_M+\theta-\rho\max_j X_j),\qquad
+ \Var(C_M)\le1/(2\pi).
+\]
+This is a genuine growing-$M$ bound, valid for arbitrary ambient dimension and any discretisation that preserves the model form. It does not say that all polyhedra admit such a common margin. The maximum can be sampled exactly by inversion in this special independent-factor model, whereas explicit constraint scanning costs $O(M)$.
+\paragraph{Moving thresholds and ties.}
+In all formulas with $K(\theta)$ set $r=F_\theta-K(\theta)$: endpoint speed is $(K'-\partial_\theta F_\theta)/r_s$, the Malliavin field numerator is $(\dot F-K')DF$, and the coarea integrand is $(K'-\dot F)/\|DF\|$. At tied endpoints the min/max rule in Theorem~\ref{thm:margin} supplies directional derivatives. A two-sided derivative may not exist, e.g. coincident constraints $X\le\theta$ and $X\le-\theta$ give $p(\theta)=\Phi(-|\theta|)$. For non-polyhedral nonsmooth ties no unconditional trace theorem is asserted.
+
+\section{Exact full-score identification and localised divergence}\label{sec:identify}
+The conditional score proposition proves Rao--Blackwellisation relative to the projected field, not automatically relative to the canonical full field. The distinction matters even for ordinary quadratic events.
+\begin{theorem}[Residual flux identity]\label{thm:flux}
+Let $X=(Y,Z)$ be independent standard Gaussian coordinates in finite dimensions (the argument extends to cylindrical residual tests on Wiener space). Let $I=\1_{\{f_\theta(Y,Z)\le K\}}$, assume $\PP(f_\theta(Y,Z)=K)=0$, and assume the full score $T=I\delta(u)$ lies in $L^2$, $u\in L^2$ is in the divergence domain, and $\langle Df_\theta,u\rangle=\dot f_\theta$ on a neighbourhood of the boundary. Assume that the bounded residual-test versions of smoothed sensitivity limits converge to $\E[\psi(Y)q'_\theta(Y)]$ for every smooth bounded cylindrical $\psi$, and $q'_\theta(Y)\in L^2$. Define the residual flux $m(Y)=\E[I\Pi_Yu\mid Y]$. Then $m$ lies in the residual divergence domain and
+\begin{equation}\label{eq:flux}
+ \E[T\mid Y]=q'_\theta(Y)+\delta_Y(m).
+\end{equation}
+Consequently $q'_\theta(Y)$ is an exact Rao--Blackwellisation of the full score iff $\delta_Y(m)=0$. In particular this holds if the integration-by-parts field is tangent to the conditioned coordinates, $\Pi_Yu=0$.
+\end{theorem}
+\begin{proof}
+With $H_\epsilon$ a smooth approximation to the indicator, duality applied to $\psi H_\epsilon(f)$ gives
+\[
+ \E[\psi H_\epsilon(f)\delta(u)] =
+ \E[\psi H_\epsilon'(f)\dot f]+
+ \E[H_\epsilon(f)\langle D_Y\psi,\Pi_Yu\rangle].
+\]
+For sufficiently small $\epsilon$ take $H'_\epsilon$ supported in the boundary neighbourhood. Absence of a boundary atom and integrability justify limits in the first and last indicator-weighted terms. The assumed weighted derivative limit yields
+$\E[\psi(\E[T\mid Y]-q'_\theta(Y))]=\E[\langle D_Y\psi,m\rangle]$.
+The left side is a bounded functional of $\psi$ in $L^2$ by hypothesis, defining the divergence of $m$ by the adjoint definition. Uniqueness establishes (\ref{eq:flux}); the final claims follow immediately.
+\end{proof}
+One sufficient verification of the weighted derivative limit is conditional smooth derivative convergence in $L^1(Y)$; it is stronger than convergence of unweighted derivatives alone. An alternative sufficient identification condition is that both full-coordinate component divergences exist, $\Pi_Zu=v$ and $\E[I\delta_Y(\Pi_Yu)\mid Y]=0$. It gives $\E[T\mid Y]=\E[T_z\mid Y]=q'_\theta(Y)$, not $T_z=\E[T\mid Y]$ unless $T_z$ itself is residual-measurable. For the half-space $f=X_1-\theta$, aligned conditioning has $u=-e_1$, hence zero residual flux. A concrete failure of automatic full-score identification occurs for $f_\theta(y,z)=y+z-\theta$, with independent standard Gaussians $y,z$. The canonical field is $u=(-1/2,-1/2)$ and the projected field is $v=-1$. Direct integration gives
+\[
+ q'_\theta(y)=\phi(\theta-y),\quad
+ \E[T\mid Y=y]=\tfrac12\phi(\theta-y)-\tfrac12y\Phi(\theta-y).
+\]
+The two are different. Here $m(y)=-\Phi(\theta-y)/2$ and $\delta_Y(m)=ym-m'$ gives their exact difference. Thus the issue is not limited to infinite-variance cases.
+For the spherical threshold $f=\|X\|^2-t$, the canonical $u=-X/(2\|X\|^2)$ and projected $v=-Z/(2\|Z\|^2)$ do not agree on the eliminated coordinates when residual coordinates are active. Positive definiteness of the projected quadratic form does not imply their equality. We therefore make no universal ordering between the conditional chord/polar variance and the canonical full-space score variance.
+\begin{proposition}[Boundary-localised interchange for quadratic thresholds]\label{thm:local}
+Let $H(X)=X^\top QX$ with $Q\succeq0$ of finite positive rank, and let $t>0$. Then $p(t)=\PP(H\le t)$ has continuous density near $t$; for mollifiers supported near zero the smoothed derivative converges to $p'(t)$. There is a smooth boundary-localised field
+\[
+ u_t(X)=-\chi(H)\frac{QX}{2\|QX\|^2},
+\]
+where $\chi=1$ on an open neighbourhood of $t$ and has compact support in $(0,\infty)$, such that
+$p'(t)=\E[\1_{\{H\le t\}}\delta(u_t)]$ with $\delta(u_t)\in L^2$.
+\end{proposition}
+\begin{proof}
+Diagonalise $Q$ on its positive eigenspace of rank $r$. The active density of $H$ at $s>0$ is
+\[
+ f_H(s)=\frac{\omega_{r-1}s^{r/2-1}}{2\sqrt{\det Q_r}}
+ \E_{V}\varphi_r(Q_r^{-1/2}\sqrt{s}V),
+\]
+by a linear transformation and polar differentiation, continuous on every compact subinterval of $(0,\infty)$. Thus convolution with an approximate identity converges locally uniformly to this density, verifying derivative interchange for the full quadratic threshold. On the support of $\chi$, $\|QX\|^2\ge\lambda_{\min}^+(Q)H$ is bounded away from zero. The field is smooth and bounded with bounded derivatives (it depends only on the active coordinates); its divergence is square-integrable. The relation $\langle DH,u_t\rangle=-1$ holds on the region where $\chi=1$. Applying duality to compactly supported mollifier derivatives and taking limits proves the claim.
+\end{proof}
+This verifies the full derivative interchange for the spherical and ellipsoidal cases, including rank two where the unlocalised canonical field may not belong to the divergence domain. The projected one-dimensional grazing derivative can have infinite variance; for the spherical conditional boundary result this was proved directly by convolution. Localisation of the full score does not automatically transfer to a projected score near grazing. A sufficient conditional score regularity test for smooth fields is $\E\|v\|^2+\E\|D_Zv\|_{HS}^2<\infty$, which implies $\delta_Z(v)\in L^2$ by Gaussian duality. In the ellipsoidal formula the random-frame sufficient condition is explicitly $\E[(\det(U^\top QU))^{-1}]<\infty$ for the second moment at fixed $k,t$; a uniform lower projected eigenvalue bound suffices.
+
+\section{Discretisation, covariance and jump sensitivities}\label{sec:extensions}
+\subsection{A verified Wiener discretisation}
+Let $W$ be scalar Brownian motion on $[0,1]$, $f\in L^2[0,1]$ nonzero, $f_m$ its step-function orthogonal projections onto refining partitions, and $F_{m,\theta}=\int f_m\,dW-\theta$. The limit is $F_\theta=\int f\,dW-\theta$. For all sufficiently large $m$, $u_m=-f_m/\|f_m\|^2$ is deterministic and $\delta(u_m)=\int u_m\,dW$. By projection convergence $f_m\to f$ in $L^2$, $u_m\to-f/\|f\|^2$, and It\^o isometry gives $\delta(u_m)\to\delta(u)$ in $L^2$. All Gaussian densities are nondegenerate eventually and continuous, so the derivative interchange is verified. The cylindrical convergence theorem therefore applies, and the exact sensitivities are $\phi(\theta/\|f_m\|)/\|f_m\|$. This is a positive natural approximation example, not convergence for arbitrary nonlinear dispatch solvers.
+
+\subsection{Covariance changes on equivalent Gaussian laws}
+For finite-dimensional normal observations $X\sim N(0,\Sigma_\theta)$ with differentiable positive definite covariance, differentiating the density gives the score
+\[
+ L_\theta(X)=\tfrac12(X^\top\Sigma_\theta^{-1}\dot\Sigma_\theta\Sigma_\theta^{-1}X
+ -\operatorname{tr}(\Sigma_\theta^{-1}\dot\Sigma_\theta)).
+\]
+Under the reference law its variance is $\tfrac12\operatorname{tr}[(\Sigma_\theta^{-1/2}\dot\Sigma_\theta\Sigma_\theta^{-1/2})^2]$. For a fixed event $A$, $p'(\theta)=\E[I_A L_\theta]$; domination follows from local positive definiteness in finite dimensions. A Gaussian covariance change in infinite dimensions can be singular: the Feldman--H\'ajek dichotomy precludes a likelihood score between singular laws \cite{stuart}. Singular covariance changes are not covered by the following sufficient class.
+\begin{theorem}[Square-summable diagonal covariance perturbation]\label{thm:cov}
+On a product standard Gaussian coordinate space let $X_j$ be independent $N(0,1)$ and perturb coordinate variances to $1+\theta a_j$ with $\sum_j a_j^2<\infty$ and sufficiently small $|\theta|$. For every fixed measurable event $A$,
+\[
+ p'(0)=\E[I_A L],\qquad
+ L=\tfrac12\sum_{j\ge1}a_j(X_j^2-1),\quad
+ \Var(I_A L)\le\tfrac12\sum_j a_j^2.
+\]
+The finite-rank subclass is obtained by setting all but finitely many $a_j$ to zero.
+\end{theorem}
+\begin{proof}
+For the first $m$ coordinates let $R_{m,\theta}$ be the Gaussian density ratio. It is a nonnegative mean-one martingale in $m$ and direct Gaussian integration gives
+$\E R_{m,\theta}^2=\prod_{j\le m}(1-\theta^2 a_j^2)^{-1/2}$.
+Square summability gives a finite product limit, hence convergence in $L^2$ to a density $R_\theta$ inducing the perturbed product marginals and therefore the perturbed law. The series $L$ converges in $L^2$ with variance $V=\tfrac12\sum a_j^2$. By the finite-dimensional Gaussian calculation and $L^2$ convergence, $\E[R_\theta L]=\theta V$. Also $\E R_\theta^2=1+\theta^2 V+O(\theta^4)$, by expansion of the absolutely convergent logarithmic product (bounded $a_j$ implies summable $a_j^4$). Therefore
+$\E|R_\theta-1-\theta L|^2=O(\theta^4)$.
+Differentiating $\E[I_A R_\theta]$ at zero by $L^2$ convergence gives the assertion and the variance bound.
+\end{proof}
+This is a dimension-uniform covariance sensitivity result when the whitened variance perturbation is uniformly square-summable. If $a_j=1$ for all $j$, the finite-dimensional information grows like dimension and the infinite product scale laws are singular (the empirical mean of the squared coordinates converges to different constants by the strong law). No infinite-dimensional density score exists in that example. The following affine Hilbert--Schmidt path permits a non-diagonal extension; general covariance families need separate analysis.
+
+\subsection{Referee extension: non-diagonal Hilbert--Schmidt direction}
+Let $C_0$ be trace-class positive covariance on a separable Hilbert space, injective on its support, and $C_\theta=C_0^{1/2}(I+\theta K)C_0^{1/2}$ for fixed self-adjoint Hilbert--Schmidt $K$ on the whitened coordinate space. For $|\theta|\|K\|_{op}<1$ the middle factor is boundedly positive. Compact self-adjoint spectral theorem gives an orthonormal eigenbasis $e_j$, including kernel, with $Ke_j=a_je_j$, $\sum a_j^2=\|K\|_{HS}^2$. On independent product coordinates $X_j$, the series $\sum C_0^{1/2}e_j X_j$ converges in the state Hilbert space in $L^2$ and almost surely by the martingale theorem, since $\sum\|C_0^{1/2}e_j\|^2=\operatorname{tr} C_0$. Under tilted product law, bounded variances also give convergence, with covariance $C_\theta$. Pull back any fixed measurable state event to coordinate space and use the density result of Theorem~\ref{thm:cov}:
+\[
+ p'(0)=\E\left[I_A\tfrac12\sum_j a_j(X_j^2-1)\right],
+ \qquad \Var(I_A L)\le\tfrac12\|K\|_{HS}^2.
+\]
+The score is the centred second Gaussian chaos associated with $K$. This proves the affine covariance-path extension, not arbitrary nonlinear paths or singular covariance changes. Identity covariance in infinite dimension is not treated as a Hilbert-valued Gaussian. Gaussian equivalence context: Feldman--H\'ajek conditions in \cite{stuart}; density differentiability here follows the explicit calculation above.
+
+\subsection{Independent marked Poisson jumps and Gaussian conditioning}
+Let a finite-horizon independent marked Poisson driver have rate $\lambda>0$ and fixed conditional jump time and mark laws given the count $N\sim\mathrm{Poisson}(\lambda T_0)$. For a measurable trigger $I$ computed from the Gaussian and jump paths, with no explicit rate dependence, the likelihood-ratio derivative \cite{glynn} is
+\[
+ \partial_\lambda\PP(I=1)=\E[I(N/\lambda-T_0)],\qquad
+ \Var(I(N/\lambda-T_0))\le T_0/\lambda.
+\]
+Indeed differentiation of the Poisson mass yields the score; domination of the derivative series follows from Poisson exponential moments uniformly on compact positive rate intervals. Condition on the jump realisation when applying any valid Gaussian chord or polar derivative with respect to another parameter. For the rate derivative, replacing $I$ by its conditional Gaussian probability multiplies that probability by the same count score, and is exact Rao--Blackwellisation. If a joint scalar parameter changes independent diagonal Gaussian variances and the Poisson rate, the combined likelihood score is $L+\lambda'(N/\lambda-T_0)$, whose variance is $V+\lambda'^2T_0/\lambda$ by independence; the same bounds apply to the indicator-weighted score. Any explicit parameter dependence of the trigger must be differentiated separately with a justified conditional interchange. State-dependent intensity, parameter-dependent mark law and infinite-activity jumps remain outside this result.

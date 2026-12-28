@@ -1,0 +1,191 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\Var}{Var}
+\title{Supplement II: Crease Obstructions, Multi-Ellipsoidal Slices and Geometry-Aware Estimation}
+\author{Ronald R. Mahomane\\\small Companion to Dimension-Robust Malliavin Sensitivity Estimation}
+\date{28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the earlier 2D divergence-domain counterexample to arbitrary finite cylindrical rank, nonnormalised and linearly dependent normals, and curved regular pairwise walls. We give an exact compatibility obstruction for piecewise-constant fields and a uniform second-moment theorem for intersections of ellipsoidal constraints integrated in two directions. A global probability-envelope argument handles empty-slice transitions without an unjustified fixed-centre assumption. Additional results cover angular importance sampling, boundary-weighted pilots, and fixed-feasible-set mixed-integer dispatch. The argument is conditional on the specified geometric and analytic assumptions; neither universal optimality of two directions nor impossibility of all smooth alternative fields is asserted.
+\end{abstract}
+\tableofcontents
+\section{Scope and changes to the proposed manuscript text}
+This addendum is designed for insertion after M Theorem 4 (crease analysis), after M Theorem 8 (multi-ellipsoid extension), and in M Sections 5.3, 11 and 12 (pilot and computational results). M denotes the existing 22-page manuscript; its source labels are \texttt{eq:canonical}, \texttt{eq:surf}, \texttt{thm:chord} and \texttt{thm:margin}. The earlier supplement remains valid; this extends it rather than renumbering the manuscript. Corrected points include the sign of the bulk divergence, the distinction between a cylindrical wall and an open set in infinite-dimensional state space, the rank conditions for higher-order ties, and the need for locally differentiable chamber fields in the curved case. The results below are mathematically derived, not independent peer review or empirical validation.
+
+\section{Generalised crease failure}\label{sec:crease}
+Let $(E,\HH,\gamma)$ be an abstract Wiener space and $W$ its isonormal process. For finite orthonormal $e_1,\ldots,e_d\in\HH$, write $Z=(W(e_1),\ldots,W(e_d))\sim N(0,I_d)$. Statements on chambers and walls are interpreted in $\R^d$ and pulled back measurably through $Z$. This avoids assuming general isonormal coordinates are continuous functions on $E$. For a smooth cylindrical field $u(z)=\sum_a u_a(z)e_a$, the adjoint formula is $\delta(u)=z^\top u-\operatorname{div}u$ \cite{nualart}.
+
+\begin{proposition}[Local normal-jump obstruction, including boundary localisation]\label{prop:hd-crease-failure}
+Suppose a cylindrical maximum $F_\theta=\max_{1\le j\le M}R_{j,\theta}(Z)$ has a regular pairwise wall in an open patch $U\subset\R^d$: only branches $i,j$ can maximise there, $R_i-R_j=0$ defines a $C^1$ hypersurface, and $\nabla R_i,\nabla R_j,\nabla(R_i-R_j)$ are nonzero there. Here $R_j=R_{j,\theta_0}$. Assume locally $R_i,R_j\in C^2$, the velocities $\dot R_i,\dot R_j\in C^1$, and the canonical field is locally given by $u_r=\dot R_r\nabla R_r/\|\nabla R_r\|^2$ on its active chamber. Set
+\[
+ n_{ij}=\frac{\nabla R_i-\nabla R_j}{\|\nabla R_i-\nabla R_j\|},\qquad
+ J_{ij}=(u_i-u_j)\cdot n_{ij}.
+\]
+If $J_{ij}\ne0$ at a point of this wall, the canonical field cannot belong to $\operatorname{Dom}(\delta)$ (even if it is globally $L^2$). If a relatively open nonzero-jump patch exists in every sufficiently small neighbourhood $\{|F_{\theta_0}-K|<\eta\}$ of the target level, then $\chi(F_{\theta_0})u\notin\operatorname{Dom}(\delta)$ for every smooth cutoff $\chi$ equal to one near $K$.
+\end{proposition}
+\begin{proof}
+Shrink to a bounded cylindrical patch with compactly contained wall segment, separated from other branches and singular gradients; continuity gives a fixed sign for $J_{ij}$ bounded away from zero on a smaller patch. The chamber fields and their derivatives are bounded there. With compactly supported smooth $\psi$, Gaussian integration by parts separately on each side yields
+\begin{equation}\label{eq:jump-ibp}
+ \E\langle D\psi,u\rangle
+ =\E[\psi\{\ind_{\Omega_i}\delta_{\mathrm{loc}}u_i+
+                 \ind_{\Omega_j}\delta_{\mathrm{loc}}u_j\}]
+ -\int_{\Gamma_{ij}\cap U}\psi J_{ij}\,d\sigma_\gamma .
+\end{equation}
+The sign follows because the outward normal for chamber $i$ is $-n_{ij}$ and for $j$ is $n_{ij}$. Here $d\sigma_\gamma=\varphi_d(z)d\mathcal H^{d-1}(z)$ is Gaussian-weighted Euclidean area. The displayed bulk divergence is $z\cdot u_r-\operatorname{div}u_r$.
+
+Choose nonnegative $\eta\in C_c^\infty(U)$ with nonzero trace integral against $J_{ij}$. Let $g=R_i-R_j$ and $\psi_\epsilon=\eta\,\xi(g/\epsilon)$ with $\xi$ smooth, compactly supported in $(-1,1)$, $\xi(0)=1$. Since a component of $\nabla g$ is bounded away from zero on the patch, the implicit-function coordinate change gives $\gamma_d(|g|<\epsilon,\operatorname{supp}\eta)=O(\epsilon)$ (a bounded Jacobian suffices). Thus $\|\psi_\epsilon\|_2=O(\epsilon^{1/2})$. These $C^1$ compactly supported tests are in the Gaussian first Sobolev space and can be approximated in that space by smooth cylindrical tests (ordinary convolution on the compact patch); the adjoint identity extends to them if $u\in\operatorname{Dom}(\delta)$.
+
+The bulk term in \eqref{eq:jump-ibp} tends to zero by Cauchy--Schwarz. The surface term is a fixed nonzero constant. If $\delta(u)\in L^2$, the defining adjoint identity would instead imply $|\E\langle D\psi_\epsilon,u\rangle|\le\|\delta(u)\|_2\|\psi_\epsilon\|_2\to0$, a contradiction. The same tests prove the localised claim because the field agrees with $u$ on the support in a patch where $\chi=1$. Cylindrical tests remain admissible on the full Wiener space, so the finite-dimensional contradiction also proves the infinite-dimensional assertion for finite cylindrical triggers.
+\end{proof}
+
+\begin{corollary}[Arbitrary affine normals]\label{cor:hd-polyhedral-jump}
+For $R_{j,\theta}=W(q_j)-b_j(\theta)$ with $q_j\ne0$, on any true open pairwise wall with $q_i\ne q_j$,
+\begin{align}
+ J_{ij}=\frac{1}{\|q_i-q_j\|}\bigg[
+ &-b_i'\left(1-\frac{\langle q_i,q_j\rangle}{\|q_i\|^2}\right)\notag\\
+ &-b_j'\left(1-\frac{\langle q_i,q_j\rangle}{\|q_j\|^2}\right)\bigg].
+ \label{eq:general-jump}
+\end{align}
+No independence of all normals is required. If $\|q_i\|=\|q_j\|=1$ and $\rho_{ij}=\langle q_i,q_j\rangle<1$, this simplifies to
+$J_{ij}=-(b_i'+b_j')\sqrt{(1-\rho_{ij})/2}$.
+\end{corollary}
+\begin{proof}
+On chamber $r$, $u_r=-b_r'q_r/\|q_r\|^2$. Expand $(u_i-u_j)\cdot(q_i-q_j)$ and divide by $\|q_i-q_j\|$. Unit norms give $\|q_i-q_j\|^2=2(1-\rho_{ij})$. The bulk divergence on chamber $r$ is $-b_r'W(q_r)/\|q_r\|^2$; in particular the sign is negative, not positive.
+\end{proof}
+\paragraph{Independent versus dependent normals.}
+For linearly independent $q_1,\ldots,q_M$, the map $z\mapsto(q_j\cdot z)_j$ onto $\R^M$ allows arbitrary strict active gaps, so every pair has a nonempty relative-open wall. This holds for finite $M$ even in an infinite-dimensional ambient space. When $M>d$, only actual adjacent chambers matter: merely having distinct or irredundant branches does not imply all pairs are adjacent. If $q_i=\lambda q_j$ with $\lambda>0$, $\lambda\ne1$, the numerator in \eqref{eq:general-jump} is
+$b_j'(\lambda-1)-b_i'(1-\lambda^{-1})$ and vanishes for $b_i'=\lambda b_j'$. In the orthonormal pair with equal unit shift, $J=-\sqrt2$. Opposite unit shifts cancel the pairwise jump.
+
+\paragraph{Higher-order ties and coarea.}
+For affine branches, the coincidence set of $r$ branches has codimension equal to the rank of the $r-1$ difference normals, provided the affine equalities are consistent. It need not have codimension $r-1$ when normals are dependent. For curved branches use a local full-rank condition. When a polyhedral partition has genuine codimension-one walls and lower-dimensional intersections of codimension at least two, summing the divergence theorem over its chambers contributes surface integrals only on walls: higher-codimension intersections have zero $(d-1)$-area. Bounded piecewise-constant fields then belong to the Gaussian divergence domain if all wall normal jumps vanish, since the bulk divergence is a square-integrable finite mixture of linear Gaussian functions. This does not rule out other singularities for unbounded or nonsmooth fields.
+
+The boundary intersection $\Gamma_{ij}\cap\{F=K\}$ is codimension two where the gradients of $R_i-R_j$ and $R_i$ are independent. Without that transversality it may be codimension one; neither zero surface measure nor zero chord endpoint tie probability is automatic. M Theorem 1 and Theorem 10 remain applicable under their endpoint, difference-quotient and tie hypotheses, independently of the full canonical divergence domain. Coarea still requires its own hypotheses \cite{celada}. Finite Gaussian perimeter of a cylindrical polyhedron also does not ensure inverse-slope bounds or a valid canonical divergence.
+
+\section{Noncanonical fields: compatibility and an actual obstruction}
+\begin{proposition}[Linear criterion for piecewise-constant fields]
+Let the affine active region partition have a finite adjacency graph $G$ with genuine pairwise walls of positive Gaussian surface measure; suppose all remaining intersections have zero codimension-one area (or include their actual walls in the graph). For constant values $v_j\in\HH$, a sufficient and necessary condition for the cylindrical piecewise-constant field to lie in $\operatorname{Dom}(\delta)$ and solve $\langle DF,u\rangle=\dot F$ almost surely is the linear system
+\[
+ q_j\cdot v_j=-b'_j\quad\text{for all nonempty chambers},\qquad
+ (v_i-v_j)\cdot(q_i-q_j)=0\quad\text{for }ij\in G.
+\]
+\end{proposition}
+Necessity is the earlier jump obstruction and chain condition; sufficiency follows by summing the chamber Gaussian integration by parts since all wall terms vanish and the bulk is $L^2$. Vectors may be taken in the finite span of the normals: projecting onto that span leaves the system unchanged. If the normals are independent, a single constant solution exists, explicitly $v_0=-Q(Q^\top Q)^{-1}b'$ for column matrix $Q$. In a dependent system the exact obstruction is feasibility of this linear system, not merely $M>d$.
+
+\begin{theorem}[Positive-dependence obstruction on a complete adjacent fan]
+Suppose all pairs of active chambers share walls and positive weights $a_j$ satisfy $\sum_j a_jq_j=0$ with $\sum_j a_jb_j'\ne0$. Then no piecewise-constant field fulfils the preceding equations.
+\end{theorem}
+\begin{proof}
+From normal continuity and the diagonal constraints, $v_i\cdot q_j+v_j\cdot q_i=-(b_i'+b_j')$ for every pair. Expand:
+\begin{align*}
+ 0&=\left(\sum_i a_iv_i\right)\cdot\left(\sum_j a_jq_j\right)\\
+ &=-\sum_i a_i^2 b_i'-\sum_{i<j} a_i a_j(b_i'+b_j')\\
+ &=-\left(\sum_i a_i\right)\left(\sum_j a_jb_j'\right),
+\end{align*}
+contradicting the assumptions.
+\end{proof}
+For a regular simplex of $d+1$ normals with sum zero and equal thresholds, all pairwise walls exist: any two vertices form an exposed edge (for a centred regular simplex take the direction $q_i+q_j$, or in the 2-normal case use the equality point). Equal unit shifts therefore yield the contradiction. Three rays with unit weights give $0=-9$. This example embeds in higher dimension without change. In contrast, dependent parallel normals can admit a single constant field when threshold speeds are compatible. Complete adjacency cannot be silently replaced by arbitrary positive dependence; missing edges remove equations.
+
+\paragraph{Alternative smooth field: radial dilation.}
+For simultaneous radial scaling about $w_0$ in finite dimension, put $c_j=K+b_j(\theta_0)-q_j\cdot w_0>0$, and suppose $b'_j=\gamma_0 c_j$. If the actual thresholds follow $b_j(\theta)=b_j(\theta_0)+\gamma_0(\theta-\theta_0)c_j$ locally, the event is the homothetic image $w_0+a(\theta)(A_0-w_0)$, $a=1+\gamma_0(\theta-\theta_0)>0$. Change variables in its Gaussian probability:
+\begin{align*}
+ p(\theta)&=\int_{A_0}a^d\varphi_d(w_0+a(z-w_0))dz,\\
+ p'(\theta_0)&=\E[\ind_{A_0}\gamma_0(d-X\cdot(X-w_0))].
+\end{align*}
+Local positive $a$ gives Gaussian-polynomial domination even for unbounded $A_0$. The smooth affine vector field $v=-\gamma_0(X-w_0)$ has divergence $\gamma_0(d-X\cdot(X-w_0))$ and gives the score. It matches normal speed on the boundary, though not necessarily $\langle DF,v\rangle=\dot F$ on a whole neighbourhood. A proposed quotient by the maximum of normalised slopes is not generally globally Lipschitz (vanishing denominators and the apex require treatment); its active branch can also differ from the unnormalised maximum. No claim is made that non-radial changes forbid every continuous noncanonical field.
+
+\section{Intersections of ellipsoids with rank-two conditioning}\label{sec:multi}
+\begin{theorem}[Multi-ellipsoidal threshold sensitivities]\label{thm:multi-ellipsoid}
+Let $X\sim N(0,I_D)$ and $X=Y+Uz$, where $U$ is a fixed orthonormal $D\times2$ frame and $z\sim N(0,I_2)$ is independent of $Y$. For finite $M$ let $q_j(z)=(Y+Uz)^\top Q_j(Y+Uz)+a_j^\top(Y+Uz)$ with $Q_j\succeq0$, $B_j=U^\top Q_jU\succeq\lambda I_2$ for a deterministic $\lambda>0$. Let $t_j(\theta)$ be continuously differentiable with $|t'_j(\theta)|\le L$ in a common neighbourhood of $\theta_0$. Assume the minimum $m(Y)=\min_z\max_j(q_j(z)-t_j(\theta_0))$ has no atom at zero, and on strictly feasible slices the minimum ray-exit radius has a unique active branch for almost all residuals and uniform angles (or all tied branch speeds agree). Then the polar conditional estimator $C$ of the derivative of $p(\theta)=\Pp(q_j(z)\le t_j(\theta),\ \forall j)$ is unbiased and
+\[
+ |C|\le\frac{\max_j|t'_j(\theta_0)|}{\lambda},
+ \qquad \Var(C)\le\frac{(\max_j|t'_j(\theta_0)|)^2}{\lambda^2}.
+\]
+These bounds are uniform in $D,M$ and offsets when $L,\lambda$ have common bounds. The theorem extends conditionally to independent random frames with an integrable envelope $\E[L/\lambda(U)]<\infty$ and finite variance when $\E[(L/\lambda(U))^2]<\infty$.
+\end{theorem}
+\begin{proof}
+Fix $Y$. The maximum $f_0(z)=\max_j(q_j(z)-t_j(\theta_0))$ satisfies $f_0(z)-\lambda\|z\|^2$ convex, hence it is strongly convex and coercive, with unique minimiser $c$. If $m(Y)<0$, $c$ is strictly feasible and remains so for sufficiently small parameter changes (depending on $Y$). Along unit $v\in S^1$ each branch at $\theta_0$ has expansion
+\[
+ q_j(c+rv)-t_j(\theta_0)=-\Delta_j+\alpha_j r+\beta_j r^2,
+ \quad \Delta_j>0,\ \beta_j=v^\top B_jv\ge\lambda.
+\]
+The derivative of the threshold changes $\Delta_j'=t'_j$. The positive root and its radial derivative are
+\[
+ \rho_j=\frac{-\alpha_j+s_j}{2\beta_j},
+ \quad s_j=\sqrt{\alpha_j^2+4\beta_j\Delta_j},
+ \quad \rho_j'=t'_j/s_j .
+\]
+Since $s_j>|\alpha_j|$, 
+\begin{equation}\label{eq:ratio}
+ 0<\frac{\rho_j}{s_j}=\frac{1}{2\beta_j}\left(1-\frac{\alpha_j}{s_j}\right)
+ <\frac1{\beta_j}\le\frac1\lambda.
+\end{equation}
+The intersection exits at $\rho=\min_j\rho_j$. At unique active $j^*$ its speed is $\rho'_{j^*}$; ties with equal speeds give the same derivative. Differentiating the conditional radial integral gives
+\[
+ C=2\pi\varphi_2(c+\rho v)\rho\rho',\qquad |C|\le|t'_{j^*}|/\lambda
+\]
+because $2\pi\varphi_2\le1$. If $m(Y)>0$, locally the slice remains empty and its derivative is zero.
+
+It remains to justify differentiation under the residual expectation, especially for slices tending to collapse. For any real level $s$, define $G_Y(s)=\Pp_z(f_0(z)\le s)$. For $s>m(Y)$ keep the minimiser $c$ fixed, and apply the positive-root formula with $\Delta_j=s+t_j(\theta_0)-q_j(c)>0$. All branch masses
+$g_j(s,v)=2\pi\int_0^{\rho_j(s,v)}\varphi_2(c+rv)rdr$ have derivatives in $[0,1/\lambda]$ by \eqref{eq:ratio}. The radial mass of the intersection is $\min_j g_j(s,v)$, hence Lipschitz with that same constant. At $s\downarrow m(Y)$ the region shrinks to $c$: strong convexity gives $f_0(z)\ge m(Y)+\lambda\|z-c\|^2$. Its mass therefore tends to zero, with extension by zero for $s\le m(Y)$. Consequently $G_Y$ is globally $1/\lambda$-Lipschitz, uniformly in $Y$.
+
+For $\theta_0+h$ the moving intersection lies between the fixed-level sublevels $\{f_0\le-L|h|\}$ and $\{f_0\le L|h|\}$, because the threshold changes are bounded by $L|h|$. Thus the conditional mass difference quotient is bounded in absolute value by $L/\lambda$ without requiring a common centre for nearby slices or differentiability at collapse. On a strict slice the centre remains feasible locally and the angular radial mass quotients are bounded by $L/\lambda$ by the same per-branch calculation. Dominated convergence over angles and then residuals proves $p'=\E C$ (the zero-minimum event was excluded). The variance bound follows from the pointwise square. For random frames apply the conditional argument, then the stated integral bounds.
+\end{proof}
+
+\paragraph{Precisely what the theorem says about dimension.}
+For $k=1$, grazing can make the conditional derivative unbounded; it does not always have infinite second moment. At $k=2$ the radial Jacobian exactly cancels the troublesome inverse speed in \eqref{eq:ratio}. At $k>2$, the analogous bound contains $\varphi_k(c+\rho v)\rho^{k-2}$ times constants; for fixed centre this is bounded over $\rho$, but a uniform unconditional moment requires control of centres or other geometry. Neither a universal finite second moment for all $k>2$ models nor the universal computational optimality of $k=2$ has been proved. Boundary ties need their own one-sided analysis when branch derivatives differ.
+
+\section{Anisotropic example: exact variance and angular importance sampling}
+For M extended benchmark Case C, $B=\operatorname{diag}(1,1/\kappa)$, $t=1$, $c=0$, $\alpha$ uniform on $[0,2\pi)$, write $A(\alpha)=\cos^2\alpha+\kappa\sin^2\alpha$, $C(\alpha)=\sqrt\kappa e^{-A(\alpha)/2}/2$. Using $\sin^2\alpha=(1-\cos2\alpha)/2$ and $I_0(r)=(2\pi)^{-1}\int_0^{2\pi}e^{r\cos\alpha}d\alpha$,
+\[
+ \E C=\frac{\sqrt\kappa}{2}e^{-(1+\kappa)/4}I_0((\kappa-1)/4),\quad
+ \E C^2=\frac{\kappa}{4}e^{-(1+\kappa)/2}I_0((\kappa-1)/2).
+\]
+Laplace localisation at $0,\pi$ (substitute $\alpha=u/\sqrt\kappa$ and use $\sin\alpha\sim\alpha$; tails are exponentially bounded outside fixed neighbourhoods) gives $\E C\to e^{-1/2}/\sqrt{2\pi}$ and $\E C^2\sim e^{-1}\sqrt\kappa/(4\sqrt\pi)$. Hence $\Var C\sim e^{-1}\sqrt\kappa/(4\sqrt\pi)$, not $\kappa/4$. Evaluating the exact expressions using a scaled Bessel function yields:
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$\kappa$ & Exact derivative & Exact variance & M median sample variance\\\midrule
+10 & 0.275650 & 0.102621 & 0.103\\
+100 & 0.244447 & 0.463076 & 0.462\\
+10000 & 0.241995 & 5.130671 & 5.182\\\bottomrule
+\end{tabular}
+\end{center}
+These are analytic numerical evaluations, not new Monte Carlo observations.
+
+Now draw a uniform $\beta$ and map direction using the full quadrant-preserving transformation $\alpha=\operatorname{atan2}(\kappa^{-1/2}\sin\beta,\cos\beta)$. The inverse has derivative $d\beta/d\alpha=\sqrt\kappa/A(\alpha)$ (differentiate the tangent relation locally and preserve quadrants). Thus the proposal density relative to the original uniform-angle law is $q(\alpha)=\sqrt\kappa/A(\alpha)>0$. The importance estimator is exactly
+\[
+ C_{IS}=C/q=\tfrac12 A(\alpha)e^{-A(\alpha)/2},\qquad
+ 0\le C_{IS}\le e^{-1},
+\]
+since the scalar maximum over $A\ge0$ occurs at $A=2$. Change of measure yields the same derivative, and $\Var C_{IS}\le e^{-2}$ uniformly in $\kappa$. This is a proven bounded angular importance estimator for Case C, not a claim that one tilted angular law regularises every multi-ellipsoid geometry.
+
+\section{Other referee extensions}
+\paragraph{Boundary-weighted pilot.}
+Use independent pilot samples with band $|F|\le\epsilon$, normalised gradients $g/\|g\|$ and weight $\dot F^2/\|g\|^2$, with zero-gradient and empty-band handling. For $F=e^{\beta X_2}X_1$, $g=e^{\beta X_2}(1,\beta X_1)$, $\dot F=-e^{\beta X_2}$; the population weighted matrix divided by band probability is the conditional mean of $(1,\beta X_1)(1,\beta X_1)^\top/(1+\beta^2X_1^2)^2$. Conditional on the band, $X_1\to0$ in probability: on $|X_2|\le R$, $|X_1|\le\epsilon e^{\beta R}$. Moreover the conditional law of $X_2$ is tight since $\Pp(|X_1|\le\epsilon e^{-\beta x})/\epsilon\le2\phi(0)e^{-\beta x}$ and the denominator divided by $\epsilon$ tends to $2\phi(0)e^{\beta^2/2}$ by dominated convergence. Bounded matrix entries then give convergence to $e_1e_1^\top$; its leading direction is $e_1$ in the population limit. For finite sample the effective band count must grow, e.g. $N\Pp(|F|\le\epsilon)\to\infty$. The regularised inverse squared slope objective suggested in the review is a useful surrogate; the truncation $\max((g\cdot h)^2,\tau^2)$ masks zero slopes and cannot certify actual unbiasedness or finite variance. A subsequent rigorous margin or weighted-moment screen and independent evaluation are essential.
+
+\paragraph{Mixed-integer revenue value.}
+For fixed compact nonempty feasible set $\mathcal X$ (including integer schedules) and continuous $q(x)$ and cost $c(x)$, $V(P)=\max_{x\in\mathcal X}(P^\top q(x)-c(x))$ is convex as a pointwise maximum of affine functions. On a chord it is convex and Lipschitz, with directional derivative $V'(s;d)=\max_{x\in\arg\max} d\,h^\top q(x)$ by Danskin's theorem \cite{bonnans,bertsekas}. The exact optimal schedule supplies a subgradient, not always a two-sided derivative. The single cap has one interval; the single floor is complement of the strict cap and at most two rays. Certified bisection using solver value bounds does not need vertex enumeration. Feasible sets that depend on price invalidate the simple convexity reasoning. A solver gap does not establish a slope error at tied faces. No 48-period LP/MILP benchmark is run in this supplement.
+
+\paragraph{Perimeter versus divergence.}
+A Gaussian-weighted finite-dimensional polyhedral area can be defined by its facets without any second-order differentiability of the maximum. This geometric fact is distinct from the $L^2$ divergence-domain property, as the trace obstruction proves. Celada--Lunardi \cite{celada} provide a regular-surface Sobolev trace framework, not an unconditional trace theorem for maxima. No general finite-perimeter assertion for arbitrary infinite-dimensional convex sets follows from the present cylindrical proofs.
+
+\section{Formal verification and remaining limits}
+The accompanying Lean 4.19.0 project checks the scalar flux expansion, unit and parallel cases, cancellation, the three-ray contradiction, the quadratic root identity and ratio bound, and the pointwise product bound. It does not encode the Gaussian divergence adjoint, measure theory, spectral geometry or conditional integration; those are mathematical proofs above. The main paper is not modified. The results are scoped to finite cylindrical triggers even on infinite-dimensional Wiener space; genuinely noncylindrical curved walls with conditional or Sobolev trace hypotheses need a separate argument.
+\begin{thebibliography}{9}
+\bibitem{nualart} D. Nualart. \emph{The Malliavin Calculus and Related Topics}, 2nd ed. Springer, 2006. \url{https://doi.org/10.1007/3-540-28329-3}. Malliavin adjoint and closure.
+\bibitem{celada} P. Celada and A. Lunardi. Traces of Sobolev functions on regular surfaces in infinite dimensions. \emph{J. Funct. Anal.}, 266:1948--1987, 2014. \url{https://doi.org/10.1016/j.jfa.2013.11.013}.
+\bibitem{bonnans} J.F. Bonnans and A. Shapiro. \emph{Perturbation Analysis of Optimization Problems}. Springer, 2000. \url{https://doi.org/10.1007/978-1-4612-1394-9}.
+\bibitem{bertsekas} D.P. Bertsekas. \emph{Convex Optimization Theory}. Athena Scientific, 2009. Appendix B, Proposition B.5.4 (Danskin). \url{https://web.mit.edu/dimitrib/OldFiles/www/convexdualitycondenced.pdf}.
+\end{thebibliography}
+\end{document}

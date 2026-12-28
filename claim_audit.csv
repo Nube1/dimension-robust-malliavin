@@ -1,0 +1,18 @@
+id,source_locator,original_claim,verification,action,manuscript_locator,limitation
+A1,3A chord decomposition,Wiener driver subtracts random Cameron-Martin coordinate,proved under independent measurable direction,Use abstract Wiener embedding or isonormal coordinates,Section 3,No identity-covariance Hilbert-valued Gaussian
+A2,3A exact formula,Nonzero slope implies exact derivative,conditional only,Require differentiable conditional mass and integrable difference quotients,Theorem 1,Empty/full transitions need separate checks
+A3,3A polyhedral L2,Spherical symmetry ensures finite variance,false,Explicit half-space counterexample and weighted sufficient bounds,Corollary 2 and Proposition 3,Uniformity requires uniform moments
+A4,3A curvature,All curved boundaries give logarithmic divergence,conditional,Prove sharp quadratic example; add ellipsoidal threshold upper bound for k>=2,Sections 5.1 and 5.2,General curvature and parameter perturbations not proved
+B1,3B coarea limit,First Sobolev regularity and inverse gradient moments imply cylindrical convergence,unsupported,Require divergence domain and weight convergence plus trace continuity,Section 4,No unconditional convergence of surface measures
+C1,3C pilot,Independent pilot guarantees unbiasedness alone,false,Conditional estimator must be valid and integrable,Section 5.3,Conditioning direction can miss event normal
+C2,3C variance,Maximum gradient energy minimises inverse-slope variance,false,Prove spectral objective only and construct representation-dependent counterexample,Section 5.3,Boundary weighted learning left for future research
+D1,decision matrix,O(1) for all d n M,unsupported,Fix active rank and show explicit uniform bounds and simulated scale score comparison,Sections 6 and 7,No general runtime claim or growing active rank
+D2,proposed experiments,Confirm fixed rank score scaling,demonstrated,Synthetic exact benchmark 60x8192 per configuration,Table 1 and Figure 1,No market data or solver runtime
+E1,Revised central equation,Canonical Malliavin integration-by-parts identity,established under sufficient hypotheses,State identity and assumptions; separate uniform variance objective,Section 2 and Theorem 4,Not a universal finite variance result
+E2,Revised variance framework,Rao-Blackwell comparison,proved under L2,Separate full-space and projected divergence fields; prove conditional score equality,Sections 2 and 4,Conditional boundary formula is not automatically Rao-Blackwellisation of full-space weight
+R1,Review gap 1 and 2,Growing problem dimension,proved under common margin,Construct screened law and common factor rank growth theorem,Constructive uniformity,Arbitrary normal geometry not uniformly bounded
+R4,Review gap 4,Full score identification,proved conditional criterion,Residual flux identity and concrete failure example,Exact full-score identification,Rao-Blackwell equality iff residual flux divergence zero
+R3,Review gap 3,Quadratic derivative interchange,proved,Boundary localised field and density continuity,Exact full-score identification,Nonquadratic extensions not automatic
+R5,Review gap 5,Covariance sensitivity,proved restricted class,L2 density derivative for square summable relative variance directions,Discretisation covariance and jumps,General singular laws excluded
+R6,Review gap 6,Independent Poisson frequency,proved restricted class,Count score and conditional composition,Discretisation covariance and jumps,Other jump models excluded
+R7,Review gaps 7 11 12 15 17,Extended computation,demonstrated synthetic,43 configs exact targets plus cost-aware rule,Extended numerical benchmarks,No actual solver timing

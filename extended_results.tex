@@ -1,0 +1,76 @@
+\section{Extended benchmarks and estimator selection}\label{sec:extended}
+We retained the original fixed-rank experiments and added independent analytic benchmarks in 43 configurations, each with 100 replications of $10^4$ evaluations (master seed 20261229). Reported RMSE is across the repeated means; mean SE is the average plug-in sample standard error; coverage is the fraction of nominal normal 95\% intervals containing the target. Asterisks identify mathematically infinite-variance cases, for which these finite-run diagnostics do not justify a CLT or valid normal intervals. Exact integrals may exhibit tiny floating-point roundoff. Elapsed times include vectorised evaluation and random generation for each configuration, divided by 100; they are machine-specific, not solver times. The accompanying CSV also reports the product of empirical MSE and mean replicate runtime, useful as a cost-adjusted diagnostic, not an asymptotic claim for infinite variance or biased estimates.
+
+\paragraph{Case A: half-space.}
+For $p(\theta)=\PP(X_1\le\theta)$ at $\theta=0.4$, truth is $\phi(0.4)$, positive, and a genuine score is $-X_1\1_{X_1\le\theta}$. With a fixed independent direction whose absolute projection is $c$, the chord is $\phi((\theta-\sqrt{1-c^2}V)/c)/c$ for standard normal $V$. Aligned directions set $c=1$; uniform directions sample $c^2\sim\mathrm{Beta}(1/2,(D-1)/2)$. Jitter uses $h=(e_1+\epsilon\xi)/\|e_1+\epsilon\xi\|$, drawing the projection of a uniform direction, with $\epsilon=0.1,0.3,0.5$. Projection sampling exactly avoids materialising unused coordinates; reported times therefore exclude ambient path generation.
+\begin{table}[H]\centering\small
+\caption{Half-space direction experiment. * Infinite population variance; SE and coverage are descriptive only. Time in ms per 10,000 evaluations.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$D$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_A.tex}
+\end{tabular}}
+\end{table}
+Aligned conditioning is exact. Jitter remains stable, whereas uniform-direction RMSE grows from 0.00522 to 0.02299 as dimension rises from 2 to 100 in these particular runs. Population variance for the uniform chord is infinite also at threshold 0.4: conditional squared moments acquire a Gaussian exponential factor with a positive finite limit as $|c|\downarrow0$, leaving the same $1/|c|$ divergence.
+
+\paragraph{Case B: curvature.}
+Take $t=r$, $r\in\{2,4,8\}$ and $k\in\{1,2,r\}$ (duplicates omitted). The truth is the chi-square density at $r$. The estimator and singularity analysis are in the spherical theorem. Fully active integration is deterministic, while $k=1$ has infinite second moment.
+\begin{table}[H]\centering\small
+\caption{Curved threshold diagnostics; $r/k$ denotes active/conditioning rank. * Infinite-variance case.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$r/k$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_B.tex}
+\end{tabular}}
+\end{table}
+\paragraph{Case C: ellipsoids.}
+Use $B=\operatorname{diag}(1,1/\kappa)$, $k=2$, $t=1$ and $\kappa=10,100,10^4$. The exact target is obtained by deterministic angular quadrature of the polar density $\sqrt{\kappa}\exp[-(\cos^2\alpha+\kappa\sin^2\alpha)/2]/2$. The upper bound $\sqrt{\kappa}/2$ is a bound on the estimator, not the exact derivative or variance. The median sample variances are approximately 0.103, 0.462, 5.182 respectively, below the corresponding conservative squared bounds 2.5, 25, 2500. This stress test exposes deterioration when projected eigenvalues shrink.
+\begin{table}[H]\centering\small
+\caption{Anisotropic quadratic thresholds with exact angular quadrature targets.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$\kappa$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_C.tex}
+\end{tabular}}
+\end{table}
+\paragraph{Case D: genuinely growing constraint count.}
+Use the common-factor construction in Section~\ref{sec:construct}, $\rho=0.5$, $\theta=0$, and $b_M=\rho\Phi^{-1}(0.5^{1/M})$. Exact inversion of the maximum distribution gives $X_{\max}=\Phi^{-1}(U^{1/M})$ for uniform $U$. The target is one-dimensional deterministic quadrature $\int_0^1\phi(b_M-\rho\Phi^{-1}(u^{1/M}))du$. Compare exact chord, aligned Cameron--Martin location score $-X_0 I$, and common-random-number central finite differences (CRN FD) with step 0.025. This special law permits exact inversion; The main comparison does not include explicit scanning; a separate timing experiment below measures Gaussian generation and maximum scanning directly. FD has truncation bias; its nominal intervals do not include that bias. At $M=3000$, observed RMSEs are 0.000088, 0.005798 and 0.024296 respectively. The theory gives a uniform chord variance bound independent of $M$, without asserting that other systems behave this way.
+\begin{table}[H]\centering\small
+\caption{Growing-constraint experiment with fixed common normal margin.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$M$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_D.tex}
+\end{tabular}}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/revision_benchmarks.pdf}
+\caption{Empirical finite-run RMSE in the direction-law and growing-constraint experiments. Uniform chord has infinite population variance; the plotted values are descriptive.}
+\end{figure}
+\paragraph{Cases E and F.}
+For $\sigma^2=1+\theta$, threshold 0.8 and $\theta=0$, exact covariance sensitivity is $-0.8\phi(0.8)/2$. For the event of no Poisson jumps, $\lambda=2$, $T_0=1.5$, exact rate derivative is $-T_0e^{-\lambda T_0}$. These are independent analytic benchmark checks of the two score extensions, not validation of a real market jump model.
+\begin{table}[H]\centering\small
+\caption{Finite-rank covariance and Poisson frequency sensitivity checks.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+Rank & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_E.tex}
+\input{results/bench_F.tex}
+\end{tabular}}
+\end{table}
+
+
+\paragraph{Explicit scan timing.}
+As an operational check, independently generate all $M$ residual Gaussian factors and compute their rowwise maximum, versus sampling that maximum by inversion. Each timing uses 15 replicated batches of 2048 evaluations and reports the median batch time (seed 20261230). The means serve only as a sanity check, not a new precision estimate. This isolates the cost of constructing and scanning the simple factor constraints, not vertex enumeration, a general optimisation solver, or market data I/O.
+\begin{table}[H]\centering\small
+\caption{Explicit residual factor generation and scanning versus exact inversion: median elapsed milliseconds per batch.}
+\begin{tabular}{r l rr}\toprule
+$M$ & Method & Median ms & Mean\\\midrule
+\input{results/scan_table.tex}
+\end{tabular}
+\end{table}
+
+\subsection{Compute-aware selection and cross-fitting}
+A proposed practical selector uses independent pilot observations to compare admissible estimators under a compute budget $B_{\rm cpu}$. If method $j$ has per-evaluation cost $c_j$, fixed pilot/setup cost $a_j$, variance $v_j$, and bias $b_j$, the equal-budget MSE model is
+\[
+ \mathcal R_j(B_{\rm cpu})\approx b_j^2+
+ \frac{c_jv_j}{B_{\rm cpu}-a_j},\qquad B_{\rm cpu}>a_j.
+\]
+For unbiased finite-variance competitors at large budget this reduces to minimising cost times variance. The pilot must account for actual solver calls, inequality generation, root tolerance and any quadrature, not just Gaussian coordinate generation. Screen a candidate direction on the rigorous margin condition first; choose chord for verified uniformly transverse polyhedra, $k\ge2$ polar for controlled quadratic slices, or a valid likelihood/Malliavin score for ill-conditioned or nonsmooth slices. For bounded-norm mean shifts, Cameron--Martin scores provide a safe competitor independent of boundary geometry; prefer them when the projected margin is poor or slice solves are costly. For central CRN finite differences use an explicit step sensitivity check: if $p$ is three times differentiable with bounded third derivative, the bias is $O(h^2)$; for nested Lipschitz probability events the probability of crossing is $O(h)$ and the per-draw FD variance is $O(1/h)$. Neither bound follows from pathwise Lipschitz continuity alone for arbitrary indicators. For a nonnested event require a direct crossing-probability bound. Report a bias-variance tradeoff rather than promise a universal winner.
+
+Freeze the selected direction, method and any fitted constants before independent evaluation. Conditional unbiased estimators remain unbiased after independent selection. Cross-fitting can reuse data by training each frame on other folds and evaluating it on its held-out fold, preserving unbiasedness of the fold mean if the conditional estimator is valid. Fold estimates are dependent, so do not use an independence-based SE without a covariance or independent outer-replication analysis. Pilot fitting cost must be charged to $a_j$; conditional variance averaged over the pilot law follows by total variance, but a finite-pilot excess-risk rate requires further assumptions on spectral gaps and boundary moments. We do not claim that rate here.
