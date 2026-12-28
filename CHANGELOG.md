@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.1 — 28 December 2026
+
+- The abstract is cut from 326 words to 249, to fit a 250-word limit. Every
+  result it named is still named; the two sentences that listed the additional
+  results are merged into one, the experimental description is tightened, and
+  no claim is added, dropped or weakened.
+
 ## v1.3.0 — 28 December 2026
 
 - The title page carries the author's affiliation and correspondence address in
