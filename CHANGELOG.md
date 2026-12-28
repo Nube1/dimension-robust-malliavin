@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.2.1 — 28 December 2026
+
+Three preventive edits after two further external audits. No result or number
+changes.
+
+- The radial dilation field now writes its Gaussian divergence out in full and
+  names the Euclidean divergence beside it. An auditor read the Euclidean
+  divergence of a linear field and reported the line as a mathematical error;
+  the term in question comes from the Gaussian factor in the adjoint.
+- Dimension-robustness is now defined where the estimand is set up, as
+  unbiasedness with a variance bounded uniformly over a stated family under
+  stated hypotheses, and is distinguished from computational cost and from
+  efficiency relative to an optimal estimator.
+- The limitations section records that the crease obstruction presumes a square
+  integrable field, which can fail where an active branch has vanishing
+  gradient.
+
 ## v1.2.0 — 28 December 2026
 
 Five scoping changes in response to an external gap analysis. No result, table,

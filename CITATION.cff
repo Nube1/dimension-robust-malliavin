@@ -1,4 +1,4 @@
-cff-version: 1.2.0
+cff-version: 1.2.1
 message: "If you use this code or these result tables, please cite both the software record and the article."
 title: "Dimension-robust Malliavin sensitivity estimation: analysis code, result tables and supplements"
 abstract: >-
@@ -12,7 +12,7 @@ type: software
 authors:
   - family-names: Mahomane
     given-names: Ronald R.
-version: 1.2.0
+version: 1.2.1
 date-released: "2026-12-28"
 license: MIT
 repository-code: "https://github.com/Nube1/dimension-robust-malliavin"
