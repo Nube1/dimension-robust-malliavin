@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.1.1 — 28 December 2026
+
+- The two mathematical supplements gain the Gaussian perimeter and Hausdorff
+  measure references on Wiener space, Bogachev, Danskin's original paper and
+  Nualart and Nualart, cited at the points that use them.
+- Three errors in references that predate this release are corrected: the
+  Constantine DOI pointed at one chapter rather than the book, the Giles DOI
+  was malformed and did not resolve, and the Liu 2024 entry lacked its journal,
+  volume and pages. The Glasserman year is corrected to 2003, as the publisher
+  records it.
+- Manuscript and both supplements rebuilt.
+
 ## v1.1.0 — 28 December 2026
 
 - The reference list grows from 15 to 38. Every addition was checked against

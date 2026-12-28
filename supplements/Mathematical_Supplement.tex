@@ -44,7 +44,7 @@ Write $r_j(\theta)=R_{j,\theta}(P_\theta,G)-K_j(\theta)$ and $F_\theta=\max_j r_
 For a Gaussian affine map $P_\theta=\mu_\theta+A_\theta X$, $\dot P_\theta=\dot\mu_\theta+\dot A_\theta X$ and $D r_j=A_\theta^*\nabla_pR_j$ (assuming $G$ independent of the driver and no other dependence). If one trigger is uniquely active, continuity makes it locally active, hence $\dot F=\dot r_j$ and $DF=Dr_j$. With active set $J$ and differentiable $r_j$, an expansion $r_j(\theta+t)=r_j(\theta)+t\dot r_j+o(|t|)$, uniform over finitely many indices, gives right derivative $\max_{j\in J}\dot r_j$ and left derivative $\min_{j\in J}\dot r_j$. Equal slopes are needed for a two-sided derivative.
 
 \subsection{Smooth constrained envelope}
-For $R(a)=f(x(a),a)$ maximised subject to $g(x,a)\le0$, set $\mathcal L=f-\lambda^\top g$ with $\lambda\ge0$. Under the stated differentiable solution, stable active set, and KKT assumptions \cite{bonnans}, compute
+For $R(a)=f(x(a),a)$ maximised subject to $g(x,a)\le0$, set $\mathcal L=f-\lambda^\top g$ with $\lambda\ge0$. Under the stated differentiable solution, stable active set, and KKT assumptions \cite{bonnans}, and with the max-function directional derivatives of \cite{danskin}, compute
 \begin{align*}
  R'(a)&=f_a+f_x x',\\
  f_x x'&=\lambda^\top g_x x',\\
@@ -61,7 +61,7 @@ Let $V(p)=\max_{x\in\mathcal X}(p^\top x-c^\top x)$ with $\mathcal X$ a fixed co
 \]
 The latter follows from the convex max rule \cite{clarke,bonnans}; alternatively, each optimal $x$ gives a supporting affine minorant and the directional support function determines the subdifferential. A finite max is differentiable off a finite collection of distinct affine equality hyperplanes; identical affine functions may be merged. At differentiability points the slope is the same for all optimisers, regardless of whether $x'(p)$ exists. Along a chord the right slope is the largest optimal projection, the left the smallest. A general price-dependent feasible set is not a fixed max of affine functions: convexity must be independently proved. Robinson-type regularity alone is not a guarantee of a classical two-sided envelope at ties.
 \section{Malliavin integration by parts and surface derivative}\label{s:ibp}
-The derivative of an indicator cannot be taken pointwise across a moving level. For fixed $K$, replace $F$ by $F-K$; for $K=K(\theta)$ replace $\dot F$ by $\dot F-K'$. The classical Malliavin chain rule and divergence adjoint \cite{nualart,fournie} state
+The derivative of an indicator cannot be taken pointwise across a moving level. For fixed $K$, replace $F$ by $F-K$; for $K=K(\theta)$ replace $\dot F$ by $\dot F-K'$. The classical Malliavin chain rule and divergence adjoint \cite{nualart,nualart2,fournie} state
 \[
  D H(F)=H'(F)DF,\qquad \E\langle DG,u\rangle=\E[G\delta(u)].
 \]
@@ -90,7 +90,7 @@ For regular finite-dimensional level sets, weighted coarea \cite{federer} gives
  \int \eta_\epsilon(t)
  \left(\int_{F=t}\frac{\dot F}{\|DF\|}d\sigma_\gamma\right)dt.
 \]
-The Gaussian surface measure is the Euclidean surface element weighted by the Gaussian density. The infinite-dimensional analogue requires the appropriate trace/coarea hypotheses \cite{celada}; it is not just Euclidean surface area in a Hilbert space. When the inner slice is continuous at zero the approximate identity converges to its value at zero. The preceding minus sign yields M Eq. (8):
+The Gaussian surface measure is the Euclidean surface element weighted by the Gaussian density. The infinite-dimensional analogue requires the appropriate trace/coarea hypotheses \cite{celada}, built on Gaussian Hausdorff and perimeter measures on Wiener space \cite{feyel,ambrosio,hino} and on the Gaussian measure theory of \cite{bogachev}; it is not just Euclidean surface area in a Hilbert space. When the inner slice is continuous at zero the approximate identity converges to its value at zero. The preceding minus sign yields M Eq. (8):
 \[
  p'(\theta_0)=-\int_{F=0}\frac{\dot F}{\|DF\|}d\sigma_\gamma.
 \]
@@ -407,9 +407,15 @@ Choose deterministic $g\perp h$ (or independently frozen) in the residual Camero
 where $W_Y(g)$ is the original, unshifted coordinate. This follows by inverting the Cameron--Martin density and evaluating at the shifted point, where $W(g)=W_Y(g)+\eta\|g\|^2$. Hence $\E[C(Y_\eta)w(Y_\eta)]=\E C(Y)=p'$ for an integrable valid chord estimator. If $|C|\le M$, then $\E[C(Y_\eta)^2 w(Y_\eta)^2]\le M^2e^{\eta^2\|g\|^2}$ by Gaussian exponential moments. This proves compatibility and a finite bound, not a guaranteed variance improvement or bounded relative error as the event becomes rare. The tilting direction and magnitude must be validated against the weighted second moment; a residual shift cannot change a purely conditioned rare threshold.
 
 \begin{thebibliography}{99}
+\bibitem{nualart2} D. Nualart and E. Nualart. \emph{Introduction to Malliavin Calculus}. Cambridge University Press, 2018. \url{https://doi.org/10.1017/9781139856485}.
+\bibitem{feyel} D. Feyel and A. de La Pradelle. Hausdorff measures on the Wiener space. \emph{Potential Analysis}, 1:177--189, 1992. \url{https://doi.org/10.1007/BF01789239}.
+\bibitem{ambrosio} L. Ambrosio, M. Miranda Jr. and D. Pallara. Sets with finite perimeter in Wiener spaces, perimeter measure and boundary rectifiability. \emph{Discrete Contin. Dyn. Syst.}, 27(2):591--606, 2010. \url{https://doi.org/10.3934/dcds.2010.28.591}.
+\bibitem{hino} M. Hino. Sets of finite perimeter and the Hausdorff--Gauss measure on the Wiener space. \emph{J. Funct. Anal.}, 258(5):1656--1681, 2010. \url{https://doi.org/10.1016/j.jfa.2009.06.033}.
+\bibitem{bogachev} V. I. Bogachev. \emph{Gaussian Measures}. Math. Surveys Monogr. 62, American Mathematical Society, 1998. \url{https://doi.org/10.1090/surv/062}.
+\bibitem{danskin} J. M. Danskin. The theory of max-min, with applications. \emph{SIAM J. Appl. Math.}, 14(4):641--664, 1966. \url{https://doi.org/10.1137/0114053}.
 \bibitem{nualart} D. Nualart. \emph{The Malliavin Calculus and Related Topics}, 2nd ed. Springer, 2006. \url{https://doi.org/10.1007/3-540-28329-3}. Chain rule, divergence, Wiener calculus.
 \bibitem{fournie} E. Fourni\'e, J.-M. Lasry, J. Lebuchoux, P.-L. Lions and N. Touzi. Applications of Malliavin calculus to Monte Carlo methods in finance. \emph{Finance and Stochastics}, 3:391--412, 1999. \url{https://ideas.repec.org/a/spr/finsto/v3y1999i4p391-412.html}.
-\bibitem{glasserman} P. Glasserman. \emph{Monte Carlo Methods in Financial Engineering}. Springer, 2004. \url{https://doi.org/10.1007/978-0-387-21617-1}. Conditional simulation, scores, finite differences.
+\bibitem{glasserman} P. Glasserman. \emph{Monte Carlo Methods in Financial Engineering}. Springer, 2003. \url{https://doi.org/10.1007/978-0-387-21617-1}. Conditional simulation, scores, finite differences.
 \bibitem{celada} P. Celada and A. Lunardi. Traces of Sobolev functions on regular surfaces in infinite dimensions. \emph{J. Funct. Anal.}, 266:1948--1987, 2014. \url{https://doi.org/10.1016/j.jfa.2013.11.013}.
 \bibitem{federer} H. Federer. \emph{Geometric Measure Theory}. Springer, 1969. Area and coarea.
 \bibitem{bonnans} J. F. Bonnans and A. Shapiro. \emph{Perturbation Analysis of Optimization Problems}. Springer, 2000. \url{https://doi.org/10.1007/978-1-4612-1394-9}.
@@ -420,7 +426,7 @@ where $W_Y(g)$ is the original, unshifted coordinate. This follows by inverting 
 \bibitem{gilbert} A. D. Gilbert, F. Y. Kuo and I. H. Sloan. Preintegration is not smoothing when monotonicity fails. Preprint, 2021. \url{https://arxiv.org/abs/2112.11621}.
 \bibitem{stuart} A. M. Stuart. Inverse problems: a Bayesian perspective. \emph{Acta Numerica}, 19:451--559, 2010. \url{https://doi.org/10.1017/S0962492910000061}.
 \bibitem{glynn} P. W. Glynn. Likelihood ratio gradient estimation for stochastic systems. 1990. \url{https://web.stanford.edu/~glynn/papers/1990/G90a.html}.
-\bibitem{giles} M. B. Giles. Vibrato Monte Carlo sensitivities. In \emph{Monte Carlo and Quasi-Monte Carlo Methods 2008}, Springer, 2009. \url{https://doi.org/10.1007/978-3-642-04107-5-23}.
+\bibitem{giles} M. B. Giles. Vibrato Monte Carlo sensitivities. In \emph{Monte Carlo and Quasi-Monte Carlo Methods 2008}, Springer, 2009. \url{https://doi.org/10.1007/978-3-642-04107-5_23}.
 \bibitem{yu} Y. Yu, T. Wang and R. J. Samworth. A useful variant of the Davis--Kahan theorem for statisticians. \emph{Biometrika}, 102:315--323, 2015. \url{https://doi.org/10.1093/biomet/asv008}.
 \end{thebibliography}
 \end{document}
