@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.1.0 — 28 December 2026
+
+- The reference list grows from 15 to 38. Every addition was checked against
+  Crossref for exact title, authors, year, venue and DOI before being cited.
+- The introduction now places the work among the classical derivative-estimation
+  families, pathwise, likelihood-ratio and conditional Monte Carlo, and cites the
+  quantile and conditional-value-at-risk sensitivity literature, which carries the
+  closest estimands to the one studied here.
+- Gaussian surface and Hausdorff measures on Wiener space are cited where the
+  coarea representation is used, and the Feldman-Hajek dichotomy is now cited to
+  the standard sources rather than to a review.
+- Danskin's original paper, the second Fournie et al. paper, Malliavin weights
+  derived without Malliavin calculus, preintegration of kinks and jumps, the
+  applied active-subspace paper, optimal covariance shrinkage, sample splitting
+  in semiparametric estimation, the HiGHS simplex method, NumPy and SciPy are
+  cited at the points that use them.
+- The compiled manuscript is rebuilt; it runs to 33 pages. No result, table,
+  figure or number changes.
+
 ## v1.0.0 — 28 December 2026
 
 First public release, matching the manuscript "Dimension-Robust Malliavin
