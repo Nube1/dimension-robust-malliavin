@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.2.2 — 28 December 2026
+
+Three changes after an auditor withdrew four reported errors and narrowed the
+rest. No result or number changes.
+
+- The radial dilation paragraph no longer claims domination by a polynomial
+  times the standard Gaussian density, which is false when the dilation factor
+  is below one. It gives the majorant that actually justifies differentiating
+  under the integral on an unbounded region, and says why the ratio to the
+  standard density is the wrong thing to bound. The derivative formula is
+  unchanged and was never in question.
+- The crease obstruction now carries square integrability of the field and of
+  its chamber divergence as explicit hypotheses, and says what follows when
+  they fail at a vanishing gradient. It is a theorem about a stated object
+  rather than a calculation whose scope the reader must infer.
+- The pilot frame paragraph records that independence of frame and residual is
+  imposed by the construction, the frame being fitted on a pilot or on training
+  data alone, and that a frame recomputed from the same residual would need a
+  different argument.
+
 ## v1.2.1 — 28 December 2026
 
 Three preventive edits after two further external audits. No result or number
