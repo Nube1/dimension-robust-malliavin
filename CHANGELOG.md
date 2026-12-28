@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.2.0 — 28 December 2026
+
+Five scoping changes in response to an external gap analysis. No result, table,
+figure or number changes; every edit narrows a claim or names an open case.
+
+- The random-frame extension of the multi-ellipsoid theorem now says its inverse
+  moment conditions are hypotheses on the frame law, verifies them in the one
+  case where they follow (every quadratic form bounded below by a multiple of
+  the identity), and says plainly that they can fail otherwise.
+- The same theorem's tie condition is now named as an assumption on the model,
+  with the transversality that would give it stated and not claimed.
+- The abstract no longer says conditioning in two or more directions regularises
+  the singularity. It says two, and disclaims both a general result above two and
+  the optimality of two.
+- The limitations section records that the crease result is an obstruction and
+  not an admissibility criterion, that it is about cylindrical triggers, and that
+  the apex case, where an active branch has vanishing gradient, is open.
+- The anisotropic variance asymptotic is marked as the large-kappa leading term,
+  with a note that it is not usable at moderate kappa and that the table is the
+  exact evaluation.
+
 ## v1.1.2 — 28 December 2026
 
 - The Reproducibility section of the manuscript now gives this repository's
