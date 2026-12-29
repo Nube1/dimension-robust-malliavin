@@ -3,14 +3,15 @@
 \usepackage{amsmath,amssymb,booktabs,longtable}
 \usepackage[hidelinks]{hyperref}
 \title{Lean 4 Formal Verification Supplement\\\large Dimension-Robust Malliavin Sensitivity Estimation}
-\author{Ronald R. Mahomane\\\small Supervisor and referee verification guide}
+\author{Ronald R. Mahomane}
 \date{28 December 2026}
+\hypersetup{pdftitle={Supplement 3: Lean Verification Guide},pdfauthor={Ronald R. Mahomane}}
 \begin{document}
 \maketitle
 \section*{Verification result}
 The attached Lean source was executed using Lean 4.19.0 with mathlib v4.19.0 (commit \texttt{c44e0c8ee63ca166450922a373c7409c5d26b00b}). All fourteen named propositions compiled, including real derivative statements using mathlib's \texttt{HasDerivAt}. The actual axiom audit reports only the standard Lean axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. There are no admitted proof placeholders or custom axioms. The source, exact dependency pin and check log accompany this document.
 
-\textbf{Scope:} this is a partial formalisation, not a claim that the entire paper is machine-verified. In particular, the Malliavin divergence adjoint, Gaussian coarea, conditional domination, Gaussian inverse moments, Hilbert--Schmidt spectral expansion, Poisson law and distributional crease argument have written mathematical proofs or explicitly referenced analytic foundations. They have not been encoded in Lean here. Algebraic consequences of their stated hypotheses are checked.
+\textbf{Scope:} this is a partial formalisation. The Malliavin divergence adjoint, Gaussian coarea, conditional domination, Gaussian inverse moments, Hilbert--Schmidt spectral expansion, Poisson law and distributional crease argument have written mathematical proofs or explicitly referenced analytic foundations. They have not been encoded in Lean here. Algebraic consequences of their stated hypotheses are checked.
 \section*{Theorem traceability}
 \begin{longtable}{p{.34\textwidth}p{.55\textwidth}}
 \toprule Lean theorem & Mathematical meaning and limits\\\midrule\endhead
@@ -23,18 +24,18 @@ The attached Lean source was executed using Lean 4.19.0 with mathlib v4.19.0 (co
 \texttt{halfspace\_flux} & Thm. 11: algebra of the explicit half-space flux counterexample.\\
 \texttt{covariance\_remainder} & Thm. 13: exact expansion of the squared density remainder from moment equalities.\\
 \texttt{variance\_monotone} & Eq. (4): variance ordering given decomposition and nonnegative residual.\\
-\texttt{square\_completion} & Thm. 8: scalar completion of the square, not a formal matrix proof.\\
+\texttt{square\_completion} & Thm. 8: scalar completion of the square; the matrix step is proved by hand.\\
 \texttt{polar\_chain} & Eq. (10): actual derivative of radial primitive composed with its endpoint.\\
 \texttt{poisson\_score\_variance} & Sec. 8.3: count-score second moment from first and second count moments.\\
-\texttt{nuisance\_variance} & Sec. 9: vanishing cross term given zero covariance.\\
-\texttt{fd\_indicator\_bound} & Sec. 11: squared difference of two binary indicator values is at most one.\\\bottomrule
+\texttt{nuisance\_variance} & Sec. 13: vanishing cross term given zero covariance.\\
+\texttt{fd\_indicator\_bound} & Supplement 4, Sec. S7: squared difference of two binary indicator values is at most one.\\\bottomrule
 \end{longtable}
 \section*{Illustrative verified statements}
 For the chord, the formal theorem takes real functions $\Phi,a,b$, derivative hypotheses on $a$ and $b$ at $t$, and derivative hypotheses on $\Phi$ at those endpoint values. It proves
 \[
  (\Phi\circ b-\Phi\circ a)'(t)=p_b d_b-p_a d_a.
 \]
-The proof uses the composition rule and subtraction rule from mathlib. This is stronger than checking the arithmetic alone, but it does not establish that the endpoint functions exist or that the conditional derivative commutes with expectation.
+The proof uses the composition rule and subtraction rule from mathlib. Existence of the endpoint functions, and the exchange of the conditional derivative with the expectation, are proved by hand in the article.
 
 For the covariance remainder, if $\mathbb E R=1$, $\mathbb E L=0$, $\mathbb E(RL)=tV$ and $V$ is the second moment of $L$, the scalar expansion is verified:
 \[
@@ -59,5 +60,5 @@ The source contains one \texttt{\#print axioms} command for every theorem. The a
 \item Define Gaussian divergence, prove duality and localised examples.
 \item Develop Wiener approximation, coarea and density martingales.
 \end{enumerate}
-These stages are proposed work, not additional verified results.
+These stages are future work.
 \end{document}

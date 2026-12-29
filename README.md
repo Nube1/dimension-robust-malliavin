@@ -4,33 +4,38 @@ Code, result tables, figures and supplements for a study of one question: when a
 probability depends on a discontinuous trigger, which unbiased estimator of its
 derivative keeps a bounded variance as the ambient dimension grows?
 
-**Conditioning on the right directions does, and the right directions are not
-the ones that carry the most gradient energy.** Across five portfolio
-dimensions the aligned chord estimator holds its variance while the full
-Gaussian score degrades with dimension; at 49 industries the per-draw variance
-is 8.93 times smaller. The gain is a conditional expectation of a valid score,
-so the ordering is proved, not only measured. Dimension-robustness is
-conditional on structural hypotheses, and the package includes the
-counterexamples that show why: a randomly oriented half-space whose chord
-estimator has infinite variance although almost every chord is transverse, a
-quadratic boundary whose second moment diverges logarithmically under
-one-dimensional conditioning and is regularised by conditioning in two, and a
-complete-adjacency obstruction under which no piecewise-constant field solves
-the integration-by-parts equation.
+Conditioning on directions that cross the boundary at a good angle keeps the
+variance bounded, and these can differ from the directions with the most
+gradient energy. In the synthetic tests, with the active rank fixed, the RMSE of
+the aligned chord stays at 0.00245 as the dimension grows from 50 to 5000, while
+that of the full Gaussian score rises from 0.066 to 0.711. In the portfolio
+study the aligned chord has the lower variance at each of the five dimensions;
+at 49 industries it is 8.93 times smaller. The chord is a conditional
+expectation of a valid score, so theory guarantees that its variance is no
+larger.
+
+These results need structural hypotheses. The package includes three
+counterexamples: a randomly oriented half-space whose chord estimator has
+infinite variance although almost every chord is transverse; a quadratic
+boundary whose second moment diverges logarithmically when one direction is
+conditioned on and is finite with two; and a complete-adjacency obstruction
+under which no piecewise-constant field solves the integration-by-parts
+equation.
 
 ## What is here
 
 | Path | Contents |
 |---|---|
 | `main.tex` and the included modules | Manuscript source, with the geometry extensions and the empirical section |
-| `Dimension_Robust_Malliavin_Public_Data_Revised.pdf` | Compiled manuscript, 28 December 2026 |
+| `Dimension_Robust_Malliavin.pdf` | Compiled manuscript, 29 December 2026 |
 | `experiment.py` | Synthetic polyhedral and curved benchmarks, grazing diagnostic |
 | `extended_benchmarks.py` | 43 analytic benchmark configurations, Cases A to F |
 | `portfolio_benchmark.py`, `make_public_tables.py` | Public-data application and its tables |
+| `make_article_tables.py` | Selects the rows printed in the article from the full tables |
 | `scan_timing.py` | Explicit constraint scanning against exact inversion |
 | `results/` | Executed outputs: summaries, diagnostics, LP checks, manifests, logs |
 | `figures/` | Final numerical figures |
-| `supplements/` | Mathematical and crease supplements, Lean verification guide and original check logs |
+| `supplements/` | Supplements 1 to 4, Lean sources and original check logs |
 | `data/SOURCE.md` | Where the return archive comes from and how it was processed |
 
 ## Reproduction
@@ -41,8 +46,10 @@ Python 3.12.16 in an isolated environment.
 python -m pip install -r requirements.txt
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python portfolio_benchmark.py
 python make_public_tables.py
+python make_article_tables.py
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v
 pdflatex main.tex && pdflatex main.tex
+pdflatex -output-directory=supplements supplements/Supplement_4_Full_Proofs_Benchmarks_Protocol.tex
 ```
 
 The benchmark downloads the official Dartmouth archive if it is absent. The
@@ -65,14 +72,12 @@ without the archive.
 
 ## Scope
 
-The Lean files verify selected algebraic and inequality steps. They are not a
-formal verification of the infinite-dimensional theorems, and no fresh compiler
-run was made for this release. The portfolio study is an ex-post stress over an
-admissible portfolio set, not a trading rule and not a claim about realised
-returns. The frozen Gaussian model underpredicts the reserved observed breach
-rate, 2.72% against 6.10% at 49 industries, which is stated in the manuscript:
-computing a derivative precisely does not validate the distribution it is
-computed under. Nothing here is financial advice.
+The Lean files verify selected algebraic and inequality steps. The
+infinite-dimensional theorems have not been formally verified, and no fresh
+compiler run was made for this release. The portfolio study is an ex-post stress
+over an admissible portfolio set and could not be traded. The frozen Gaussian
+model underpredicts the breach rate in the reserved period, 2.72% against 6.10%
+at 49 industries. Nothing here is financial advice.
 
 ## Citation
 

@@ -1,15 +1,15 @@
 \section{Public-data portfolio stress-testing application}\label{sec:public}
 \subsection{Data and pre-specified design}
-The 49 Industry Portfolios daily-return file in the Kenneth French Data Library \cite{french} supplies a transparent, publicly accessible alternative to a proprietary dispatch study. We downloaded the official CSV archive on 28 December 2026; its header identifies the 202610 CRSP database. The first block is the average value-weighted daily return table, from 1 July 1926 to 30 October 2026. We use only 3 January 2000--31 December 2019 for training ($n=5031$ trading days), and 2 January 2020--31 December 2025 for reserved historical checks ($n=1508$). Dates are parsed as YYYYMMDD; documented missing codes $-99.99$ and $-999$ are converted to missing and complete rows retained across all 49 columns. Neither selected window had missing rows. All returns are converted to losses by a sign change and retained in percentage points (pp), not decimal return units. The original archive is identified by its SHA-256 in the reproducibility manifest. No future outcomes or market-data inputs from the test window enter the calibration, thresholds, frames or Gaussian simulation.
+The 49 Industry Portfolios daily-return file in the Kenneth French Data Library \cite{french} allows a study that anyone can repeat from public data. We downloaded the official CSV archive on 28 December 2026; its header identifies the 202610 CRSP database. The first block is the average value-weighted daily return table, from 1 July 1926 to 30 October 2026. We use only 3 January 2000--31 December 2019 for training ($n=5031$ trading days), and 2 January 2020--31 December 2025 for reserved historical checks ($n=1508$). Neither window had missing rows. Returns are converted to losses by a sign change and kept in percentage points (pp). The original archive is identified by its SHA-256 in the reproducibility manifest. No future outcomes or market-data inputs from the test window enter the calibration, thresholds, frames or Gaussian simulation.
 
 For dimensions $d\in\{5,10,20,30,49\}$, take the first $d$ columns in the published order to define nested industry sets without retrospective selection. Estimate the training empirical loss mean $\mu_d$ and sample covariance $\widehat\Sigma_d$, and use
 \[
  \Sigma_d=0.95\widehat\Sigma_d+0.05\operatorname{diag}(\widehat\Sigma_d)=L_d L_d^\top
 \]
-with positive definite Cholesky factor $L_d$. The fixed 5\% diagonal shrinkage is an illustrative regularisation choice, not a fitted optimal parameter, and in particular not the optimal shrinkage intensity of Ledoit and Wolf \cite{ledoit}. Under the calibrated Gaussian working model, $X=\mu_d+L_d Z$ for $Z\sim N(0,I_d)$. Historical test outcomes are observed data; simulation outcomes below are conditional on this frozen working model, not new observations.
+with positive definite Cholesky factor $L_d$. The fixed 5\% diagonal shrinkage is an illustrative choice; Ledoit and Wolf \cite{ledoit} derive an optimal intensity, which we did not use. Under the calibrated Gaussian working model, $X=\mu_d+L_d Z$ for $Z\sim N(0,I_d)$. Historical test outcomes are observed data; the simulation outcomes below are conditional on this frozen working model.
 
 \subsection{Polyhedral worst-case loss and common-shock sensitivity}
-Define $\mathcal W_d=\{w\in\R^d:0\le w_i\le1/4,\ \sum_iw_i=1\}$ and $R_d(x)=\max_{w\in\mathcal W_d}w^\top x$. The optimum is the average of the four largest loss coordinates: exchanging mass from a lower loss to a larger loss until the cap binds proves the greedy solution. Ties do not change the optimum value. This is a nontrivial linear programme but has an exact, cheap solver; it is not an ex-ante trading rule. Define the threshold $K_d$ as the training empirical 95th percentile of $R_d$. The exceedance estimand (complement of the cap event used in the preceding theory) is
+Define $\mathcal W_d=\{w\in\R^d:0\le w_i\le1/4,\ \sum_iw_i=1\}$ and $R_d(x)=\max_{w\in\mathcal W_d}w^\top x$. The optimum is the average of the four largest loss coordinates: exchanging mass from a lower loss to a larger loss until the cap binds proves the greedy solution. Ties do not change the optimum value. The linear programme therefore has an exact, cheap solver. The weights depend on the realised losses, so they could not be chosen in advance. Define the threshold $K_d$ as the training empirical 95th percentile of $R_d$. The exceedance estimand (complement of the cap event used in the preceding theory) is
 \begin{equation}\label{eq:public_target}
  S_d=\left.\frac{d}{d\theta}\PP(R_d(X+\theta\mathbf 1)>K_d)\right|_{\theta=0}.
 \end{equation}
@@ -24,12 +24,12 @@ Thus $a_d(Y)=(K_d-R_d(\mu_d+L_dY))/c_d$ and the conditional breach probability a
  \Var(C_d)\le 1/(2\pi c_d^2).
 \end{equation}
 The mean-shift likelihood-ratio score is
-$T_d=\1_{\{R_d(X)>K_d\}}g_d^\top Z$ and is valid irrespective of the canonical-field obstruction. Its conditional expectation given $Y$ is $\|g_d\|\int_{a_d}^\infty s\phi(s)ds=C_d(Y)$, so the variance ordering is rigorous. Equivalently, the deterministic noncanonical field $g_d$ matches the common shift derivative for every active affine branch. We do not treat the potentially inadmissible canonical maximum-gradient field as a numerical comparator. Central common-random-number (CRN) finite differences of the breach indicator at steps 0.10 and 0.025 pp supply biased-in-general baselines.
+$T_d=\1_{\{R_d(X)>K_d\}}g_d^\top Z$ and is valid irrespective of the canonical-field obstruction. Its conditional expectation given $Y$ is $\|g_d\|\int_{a_d}^\infty s\phi(s)ds=C_d(Y)$, so the variance ordering is rigorous. Equivalently, the deterministic noncanonical field $g_d$ matches the common shift derivative for every active affine branch. The canonical maximum-gradient field may be inadmissible here, so we leave it out of the comparison. Central common-random-number (CRN) finite differences of the breach indicator at steps 0.10 and 0.025 pp supply biased-in-general baselines.
 
 \subsection{Numerical protocol and observed-risk check}
-The frozen model reference is an independent Monte Carlo mean of 524,288 aligned chord evaluations for each $d$, with its MC standard error (MCSE); it is not an analytic ground truth nor an independent derivation of the chord formula. The four estimators use common Gaussian draws in each of 48 independent replications of 4,096 evaluations. For each method report replicate mean, RMSE against the finite-precision reference, mean within-replicate sample variance and mean evaluation runtime (milliseconds per batch of 4,096, excluding Gaussian generation and fixed calibration but including relevant transforms and optimiser; methods rotated by replicate). Replicate MCSE, discrepancy and nominal interval agreement with the estimated reference are in the CSV. No inferential claim about time-series sampling variability is based on these simulation MCSEs. For independent solver evidence, ten Gaussian scenarios per dimension are evaluated with SciPy's \cite{scipy} HiGHS linear-programming solver \cite{highs} as well as the exact top-four algorithm; all 50 objective values agree within numerical tolerance. The main benchmark uses the exact top-four solver for every method rather than repeatedly invoking HiGHS. This measures the practical special-case optimisation and does not establish runtime gains for arbitrary LPs.
+The reference for each $d$ is an independent mean of 524,288 aligned chord evaluations with its Monte Carlo standard error (MCSE). It is an estimate, and it is conditional on the frozen model. The four estimators share Gaussian draws in each of 48 independent replications of 4,096 evaluations. We report the replicate mean, the RMSE against the reference, the mean within-replicate variance and the mean evaluation time. The main benchmark uses the exact top-four solver for every method; SciPy's \cite{scipy} HiGHS linear-programming solver \cite{highs} returned the same objective value within tolerance in all 50 scenarios checked. Section~S8 gives the full protocol.
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering\small
 \caption{Frozen Gaussian probabilities versus reserved observed breach rates. Training thresholds $K$ and chord slope $c$ in pp; derivative and MCSE per pp. The reserved period has 1,508 days.}
 \label{tab:public_diag}
@@ -38,57 +38,30 @@ $d$ & $K$ & $c$ & Gaussian (\%) & Observed count & Observed (\%) & $S_{\rm ref}$
 \input{results/public_diagnostics.tex}
 \end{tabular}}
 \end{table}
-The observed rate on the reserved period is not the derivative of a fitted model and is not assumed to arise from independent Bernoulli observations; no i.i.d. binomial confidence intervals are asserted. At $d=49$, $K=4.80625$ pp and $c\simeq0.749$ pp. The Gaussian model predicts 2.72\% breaches; 92 of the 1,508 actual days breach the frozen threshold (6.10\%). This is a substantive model discrepancy (a factor of about 2.24 in observed to simulated breach frequency); the experiment tests the estimator conditional on a model, not calibration adequacy.
+Table~\ref{tab:public_diag} sets the fitted breach probabilities against the reserved period. Daily breaches may be serially dependent, so we give no binomial confidence intervals. At $d=49$, $K=4.80625$ pp and $c\simeq0.749$ pp. The Gaussian model predicts 2.72\% breaches; 92 of the 1,508 actual days breach the frozen threshold (6.10\%). The observed frequency is about 2.24 times the simulated one, so the Gaussian model fits the reserved period poorly. The comparison of estimators below is conditional on that model.
 
-\begin{table}[H]
+\begin{table}[tbp]
 \centering\small
-\caption{Polyhedral portfolio sensitivity comparison. RMSE is against the independent Monte Carlo reference of Table~\ref{tab:public_diag}; variances are per draw and times are mean milliseconds per 4,096 draws.}
+\caption{Polyhedral portfolio sensitivity comparison. RMSE is against the independent Monte Carlo reference of Table~\ref{tab:public_diag}; variances are per draw and times are mean milliseconds per 4,096 draws. The dimensions 10, 20 and 30 are in Supplement~4, Section~S8.}
 \label{tab:public_results}
 \begin{tabular}{rlrrrr}\toprule
 $d$ & Method & Mean & RMSE & Variance & ms\\\midrule
-\input{results/public_portfolio.tex}
+\input{results/public_portfolio_selected.tex}
 \end{tabular}
 \end{table}
-\begin{figure}[H]
-\centering\includegraphics[width=\textwidth]{figures/public_portfolio.pdf}
-\caption{Simulated per-draw variance and replicate RMSE to the independent reference using the calibrated public-data model. Logarithmic vertical scales; the finite-dimensional comparisons are not a proof of dimension asymptotics.}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.85\textwidth]{figures/public_portfolio.pdf}
+\caption{Simulated per-draw variance and replicate RMSE to the independent reference using the calibrated public-data model. Vertical scales are logarithmic.}
 \label{fig:public}
 \end{figure}
-The aligned chord has lower measured variance than the valid Gaussian score at each dimension. At $d=49$, the per-draw variance falls from 0.09404 to 0.01054 (about 8.93-fold); RMSE to reference falls from 0.00405 to 0.00157. At $d=5$ the variance ratio is about 61.7. These measured ratios are model-specific; the exact conditional variance ordering establishes non-increase, not their universal magnitudes. Even with the same solver, evaluating a chord incurs a residual projection, and wall-clock differences depend on numerical libraries and hardware. The smaller FD step increases variance, consistent with the crossing-probability analysis.
+Table~\ref{tab:public_results} and Figure~\ref{fig:public} compare the estimators. The aligned chord has lower measured variance than the valid Gaussian score at each dimension. At $d=49$, the per-draw variance falls from 0.09404 to 0.01054 (about 8.93-fold); RMSE to reference falls from 0.00405 to 0.00157. At $d=5$ the variance ratio is about 61.7. The theory guarantees that the variance does not increase; the size of the reduction depends on the model. Even with the same solver, evaluating a chord incurs a residual projection, and wall-clock differences depend on numerical libraries and hardware. The smaller FD step increases variance, consistent with the crossing-probability analysis.
 
 \subsection{Public-data-calibrated multi-ellipsoid risk limits}
-As a separate estimand with a dimensionless threshold parameter, fit the regularised covariance at $d=49$ on the same training set and diagonalise $\Sigma=P\Lambda P^\top$, ordering its smallest and largest eigenvalue first. Define $z=\Lambda^{-1/2}P^\top(X-\mu)$, standard Gaussian under the calibrated model. Use three positively weighted squared energies with weight vectors
-\[
- w_{1i}=1,\quad w_{2i}=0.25+\lambda_i/\overline\lambda,
- \quad w_{3i}=0.25+\lambda_i^{-1}/\overline{\lambda^{-1}}.
-\]
-The first is whitened squared energy; the second emphasises high-variance empirical axes and the third low-variance axes. These are designed illustrative risk metrics, not regulatory or industry standards. For each $j$ set $t_j$ to the training empirical 95th percentile of $\sum_iw_{ji}z_i^2$ and let $B_{ji}=w_{ji}/t_j$. For the joint safe event define
+As a separate estimand, take the regularised covariance at $d=49$, diagonalise it as $\Sigma=P\Lambda P^\top$ and set $z=\Lambda^{-1/2}P^\top(X-\mu)$, which is standard Gaussian under the calibrated model. Three positively weighted squared energies $\sum_iw_{ji}z_i^2$, one unweighted, one emphasising high-variance axes and one low-variance axes, are each limited by their training empirical 95th percentile $t_j$. With $B_{ji}=w_{ji}/t_j$, the joint safe event and its sensitivity are
 \[
  p_Q(\theta)=\PP(\max_{j\le3}\sum_i B_{ji}z_i^2\le1+\theta),
  \qquad S_Q=p_Q'(0).
 \]
-The two extremal empirical axes are a deterministic, training-only frame; no variance-optimal frame is claimed. Each projected quadratic is positive definite, so Theorem~\ref{thm:multi-ellipsoid} applies. The fixed residual slice is centred at zero; its minimum level is the maximum of positive definite residual quadratic forms minus one, which has no atom at zero. The three nonproportional forms have ray-exit ties only on null sets of the jointly continuous residual and direction coordinates, unless root speeds coincide. In the simulated implementation all conditional exit comparisons use the minimum positive squared radius. For unit angle $\alpha$, define
-\[
- \beta_j=B_{j1}\cos^2\alpha+B_{j2}\sin^2\alpha,
- \quad \Delta_j=1-\sum_{i>2}B_{ji}Y_i^2,
- \quad r^2=\min_j\Delta_j/\beta_j.
-\]
-If $r^2\le0$ the slice mass and derivative are zero at nondegenerate residuals. Otherwise $C_Q=e^{-r^2/2}/(2\beta_{j^*})$ by the polar formula. At the fitted frame the smallest projected eigenvalue over all three constraints is about $0.00161$, giving a conservative general absolute bound near 621.7 (dimensionless units).
+We chose these metrics for illustration. Conditioning on the two extremal empirical axes, a frame fixed from training data alone, makes each projected quadratic positive definite, so Theorem~\ref{thm:multi-ellipsoid} applies. Section~S8 gives the weights, the conditional formula and a mixture angular proposal that extends the importance sampling of Section~\ref{sec:multi} to the three branches.
 
-For the importance variant choose an independent uniform index $j$ among the three branches and sample angle via the normalised transform of a uniform unit vector under $\operatorname{diag}(B_{j1}^{-1/2},B_{j2}^{-1/2})$. The positive mixture density relative to uniform angle is
-\[
- q(\alpha)=\frac13\sum_{j=1}^3
- \frac{\sqrt{B_{j1}B_{j2}}}{B_{j1}\cos^2\alpha+B_{j2}\sin^2\alpha}.
-\]
-Dividing $C_Q$ by $q$ is unbiased by a change of density, with no claim that the mixture is optimal. Compare uniform polar, mixture polar and CRN finite differences of the safe indicator (steps 0.01 and 0.0025). The same 48 by 4,096 protocol and an independent 524,288-draw uniform-polar reference yield Table~\ref{tab:public_q}. No simple Gaussian mean-shift score equals this joint threshold perturbation; hence such a score is not a like-for-like baseline. The previous anisotropic angular result is an analytic single-ellipsoid result, separate from this multi-constraint mixture.
-
-\begin{table}[H]
-\centering\small
-\caption{Three quadratic limits: calibrated-model sensitivity estimates at 49 industries. Target is the independent MC reference $0.07187$ (MCSE $0.00012$) per unit normalised threshold.}
-\label{tab:public_q}
-\begin{tabular}{lrrrr}\toprule
-Method & Mean & RMSE & Variance & ms\\\midrule
-\input{results/public_quadratic.tex}
-\end{tabular}
-\end{table}
-The uniform polar estimator has a per-draw variance of 0.00703, versus 3.40320 for FD with step 0.01. The mixture importance estimator has slightly lower measured draw variance (0.00656), but higher compute cost and slightly higher replicate RMSE to reference in this run. It is not an unconditional improvement. The Gaussian model estimates joint safe probability at 98.17\%; the observed reserved joint safe rate is 89.99\% (1,357 of 1,508 days). The frozen model is therefore materially optimistic on this second metric as well. This distinction between estimator efficiency and model validity motivates non-Gaussian risk modelling and independent rolling recalibration rather than interpreting simulation precision as financial predictive accuracy.
+The protocol is as before, with an independent reference of $0.07187$ (MCSE $0.00012$). The uniform polar estimator has per-draw variance 0.00703, against 3.40320 for CRN finite differences with step 0.01. The mixture proposal lowers the variance slightly, to 0.00656, but costs more per evaluation and had a slightly higher replicate RMSE in this run (0.00138 against 0.00126). The Gaussian model estimates a joint safe probability of 98.17\%, while the observed rate in the reserved period is 89.99\% (1,357 of 1,508 days). The model is therefore optimistic on this second measure as well.

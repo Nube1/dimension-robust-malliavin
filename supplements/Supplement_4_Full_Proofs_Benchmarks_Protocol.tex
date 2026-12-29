@@ -1,0 +1,291 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,xr}
+\usepackage[hidelinks,pdftitle={Supplement 4: Full Proofs, Benchmarks and Protocol},pdfauthor={Ronald R. Mahomane}]{hyperref}
+\externaldocument{main}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\1}{\mathbf 1}\newcommand{\HH}{\mathcal H}
+\newcommand{\PP}{\mathbb P}\newcommand{\Pp}{\mathbb P}\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\Var}{Var}
+\renewcommand{\thesection}{S\arabic{section}}\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}\renewcommand{\thefigure}{S\arabic{figure}}
+\emergencystretch=2em
+\title{Supplement 4: Full Proofs, Benchmarks and Protocol\\\large Dimension-Robust Malliavin Sensitivity Estimation for High-Dimensional Stochastic Optimisation}
+\author{Ronald R. Mahomane}\date{December 2026}
+\begin{document}\maketitle
+This supplement holds the proofs, tables and protocol that the article states or summarises. Sections, equations, tables and figures of this supplement carry the prefix S. Theorem, section and equation numbers without that prefix refer to the article, and the notation is that of the article.
+\tableofcontents
+\section{Boundary-localised interchange for quadratic thresholds}
+This section proves Proposition~\ref{thm:local} of the article.
+\begin{proof}
+Diagonalise $Q$ on its positive eigenspace of rank $r$. The active density of $H$ at $s>0$ is
+\[
+ f_H(s)=\frac{\omega_{r-1}s^{r/2-1}}{2\sqrt{\det Q_r}}
+ \E_{V}\varphi_r(Q_r^{-1/2}\sqrt{s}V),
+\]
+by a linear transformation and polar differentiation, continuous on every compact subinterval of $(0,\infty)$. Thus convolution with an approximate identity converges locally uniformly to this density, verifying derivative interchange for the full quadratic threshold. On the support of $\chi$, $\|QX\|^2\ge\lambda_{\min}^+(Q)H$ is bounded away from zero. The field is smooth and bounded with bounded derivatives (it depends only on the active coordinates); its divergence is square-integrable. The relation $\langle DH,u_t\rangle=-1$ holds on the region where $\chi=1$. Applying duality to compactly supported mollifier derivatives and taking limits proves the claim.
+\end{proof}
+This verifies the full derivative interchange for the spherical and ellipsoidal cases, including rank two where the unlocalised canonical field may not belong to the divergence domain. The projected one-dimensional grazing derivative can have infinite variance; for the spherical conditional boundary result this was proved directly by convolution. Near grazing, a projected score needs its own check. A sufficient conditional score regularity test for smooth fields is $\E\|v\|^2+\E\|D_Zv\|_{HS}^2<\infty$, which implies $\delta_Z(v)\in L^2$ by Gaussian duality. In the ellipsoidal formula the random-frame sufficient condition is explicitly $\E[(\det(U^\top QU))^{-1}]<\infty$ for the second moment at fixed $k,t$; a uniform lower projected eigenvalue bound suffices.
+
+\section{Covariance and jump sensitivities}
+This section proves Theorem~\ref{thm:cov} of the article and gives the two extensions that the article summarises.
+\begin{proof}
+For the first $m$ coordinates let $R_{m,\theta}$ be the Gaussian density ratio. It is a nonnegative mean-one martingale in $m$ and direct Gaussian integration gives
+$\E R_{m,\theta}^2=\prod_{j\le m}(1-\theta^2 a_j^2)^{-1/2}$.
+Square summability gives a finite product limit, hence convergence in $L^2$ to a density $R_\theta$ inducing the perturbed product marginals and therefore the perturbed law. The series $L$ converges in $L^2$ with variance $V=\tfrac12\sum a_j^2$. By the finite-dimensional Gaussian calculation and $L^2$ convergence, $\E[R_\theta L]=\theta V$. Also $\E R_\theta^2=1+\theta^2 V+O(\theta^4)$, by expansion of the absolutely convergent logarithmic product (bounded $a_j$ implies summable $a_j^4$). Therefore
+$\E|R_\theta-1-\theta L|^2=O(\theta^4)$.
+Differentiating $\E[I_A R_\theta]$ at zero by $L^2$ convergence gives the assertion and the variance bound.
+\end{proof}
+\subsection{Non-diagonal Hilbert--Schmidt direction}
+Let $C_0$ be trace-class positive covariance on a separable Hilbert space, injective on its support, and $C_\theta=C_0^{1/2}(I+\theta K)C_0^{1/2}$ for fixed self-adjoint Hilbert--Schmidt $K$ on the whitened coordinate space. For $|\theta|\|K\|_{op}<1$ the middle factor is boundedly positive. Compact self-adjoint spectral theorem gives an orthonormal eigenbasis $e_j$, including kernel, with $Ke_j=a_je_j$, $\sum a_j^2=\|K\|_{HS}^2$. On independent product coordinates $X_j$, the series $\sum C_0^{1/2}e_j X_j$ converges in the state Hilbert space in $L^2$ and almost surely by the martingale theorem, since $\sum\|C_0^{1/2}e_j\|^2=\operatorname{tr} C_0$. Under tilted product law, bounded variances also give convergence, with covariance $C_\theta$. Pull back any fixed measurable state event to coordinate space and use the density result of Theorem~\ref{thm:cov}:
+\[
+ p'(0)=\E\left[I_A\tfrac12\sum_j a_j(X_j^2-1)\right],
+ \qquad \Var(I_A L)\le\tfrac12\|K\|_{HS}^2.
+\]
+The score is the centred second Gaussian chaos associated with $K$. The argument covers affine covariance paths; nonlinear paths and singular changes need separate treatment. Gaussian equivalence context: Feldman--H\'ajek conditions in \cite{stuart}; density differentiability here follows the explicit calculation above.
+
+\subsection{Independent marked Poisson jumps and Gaussian conditioning}
+Let a finite-horizon independent marked Poisson driver have rate $\lambda>0$ and fixed conditional jump time and mark laws given the count $N\sim\mathrm{Poisson}(\lambda T_0)$. For a measurable trigger $I$ computed from the Gaussian and jump paths, with no explicit rate dependence, the likelihood-ratio derivative \cite{glynn} is
+\[
+ \partial_\lambda\PP(I=1)=\E[I(N/\lambda-T_0)],\qquad
+ \Var(I(N/\lambda-T_0))\le T_0/\lambda.
+\]
+Indeed differentiation of the Poisson mass yields the score; domination of the derivative series follows from Poisson exponential moments uniformly on compact positive rate intervals. Condition on the jump realisation when applying any valid Gaussian chord or polar derivative with respect to another parameter. For the rate derivative, replacing $I$ by its conditional Gaussian probability multiplies that probability by the same count score, and is exact Rao--Blackwellisation. If a joint scalar parameter changes independent diagonal Gaussian variances and the Poisson rate, the combined likelihood score is $L+\lambda'(N/\lambda-T_0)$, whose variance is $V+\lambda'^2T_0/\lambda$ by independence; the same bounds apply to the indicator-weighted score. Any explicit parameter dependence of the trigger must be differentiated separately with a justified conditional interchange. State-dependent intensity, parameter-dependent mark law and infinite-activity jumps remain outside this result.
+
+\section{Generalised crease failure}
+This section proves Proposition~\ref{prop:hd-crease-failure} and Corollary~\ref{cor:hd-polyhedral-jump} of the article, and records the consequences for dependent normals and higher-order ties.
+\begin{proof}[Proof of Proposition~\ref{prop:hd-crease-failure}]
+Shrink to a bounded cylindrical patch with compactly contained wall segment, separated from other branches and singular gradients; continuity gives a fixed sign for $J_{ij}$ bounded away from zero on a smaller patch. The chamber fields and their derivatives are bounded there. With compactly supported smooth $\psi$, Gaussian integration by parts separately on each side yields
+\begin{equation}\label{S:eq:jump-ibp}
+ \E\langle D\psi,u\rangle
+ =\E[\psi\{\ind_{\Omega_i}\delta_{\mathrm{loc}}u_i+
+                 \ind_{\Omega_j}\delta_{\mathrm{loc}}u_j\}]
+ -\int_{\Gamma_{ij}\cap U}\psi J_{ij}\,d\sigma_\gamma .
+\end{equation}
+The sign follows because the outward normal for chamber $i$ is $-n_{ij}$ and for $j$ is $n_{ij}$. Here $d\sigma_\gamma=\varphi_d(z)d\mathcal H^{d-1}(z)$ is Gaussian-weighted Euclidean area. The displayed bulk divergence is $z\cdot u_r-\operatorname{div}u_r$.
+
+Choose nonnegative $\eta\in C_c^\infty(U)$ with nonzero trace integral against $J_{ij}$. Let $g=R_i-R_j$ and $\psi_\epsilon=\eta\,\xi(g/\epsilon)$ with $\xi$ smooth, compactly supported in $(-1,1)$, $\xi(0)=1$. Since a component of $\nabla g$ is bounded away from zero on the patch, the implicit-function coordinate change gives $\gamma_d(|g|<\epsilon,\operatorname{supp}\eta)=O(\epsilon)$ (a bounded Jacobian suffices). Thus $\|\psi_\epsilon\|_2=O(\epsilon^{1/2})$. These $C^1$ compactly supported tests are in the Gaussian first Sobolev space and can be approximated in that space by smooth cylindrical tests (ordinary convolution on the compact patch); the adjoint identity extends to them if $u\in\operatorname{Dom}(\delta)$.
+
+The bulk term in \eqref{S:eq:jump-ibp} tends to zero by Cauchy--Schwarz. The surface term is a fixed nonzero constant. If $\delta(u)\in L^2$, the defining adjoint identity would instead imply $|\E\langle D\psi_\epsilon,u\rangle|\le\|\delta(u)\|_2\|\psi_\epsilon\|_2\to0$, a contradiction. The same tests prove the localised claim because the field agrees with $u$ on the support in a patch where $\chi=1$. Cylindrical tests remain admissible on the full Wiener space, so the finite-dimensional contradiction also proves the infinite-dimensional assertion for finite cylindrical triggers.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:hd-polyhedral-jump}]
+On chamber $r$, $u_r=-b_r'q_r/\|q_r\|^2$. Expand $(u_i-u_j)\cdot(q_i-q_j)$ and divide by $\|q_i-q_j\|$. Unit norms give $\|q_i-q_j\|^2=2(1-\rho_{ij})$. The bulk divergence on chamber $r$ is $-b_r'W(q_r)/\|q_r\|^2$; note the negative sign.
+\end{proof}
+\paragraph{Independent versus dependent normals.}
+For linearly independent $q_1,\ldots,q_M$, the map $z\mapsto(q_j\cdot z)_j$ onto $\R^M$ allows arbitrary strict active gaps, so every pair has a nonempty relative-open wall. This holds for finite $M$ even in an infinite-dimensional ambient space. When $M>d$, only actual adjacent chambers matter: distinct or irredundant branches can still be non-adjacent. If $q_i=\lambda q_j$ with $\lambda>0$, $\lambda\ne1$, the numerator in \eqref{eq:general-jump} is
+$b_j'(\lambda-1)-b_i'(1-\lambda^{-1})$ and vanishes for $b_i'=\lambda b_j'$. In the orthonormal pair with equal unit shift, $J=-\sqrt2$. Opposite unit shifts cancel the pairwise jump.
+
+\paragraph{Higher-order ties and coarea.}
+For affine branches, the coincidence set of $r$ branches has codimension equal to the rank of the $r-1$ difference normals, provided the affine equalities are consistent. It need not have codimension $r-1$ when normals are dependent. For curved branches use a local full-rank condition. When a polyhedral partition has codimension-one walls and lower-dimensional intersections of codimension at least two, summing the divergence theorem over its chambers contributes surface integrals only on walls: higher-codimension intersections have zero $(d-1)$-area. Bounded piecewise-constant fields then belong to the Gaussian divergence domain if all wall normal jumps vanish, since the bulk divergence is a square-integrable finite mixture of linear Gaussian functions. Unbounded or nonsmooth fields may have other singularities.
+
+The boundary intersection $\Gamma_{ij}\cap\{F=K\}$ is codimension two where the gradients of $R_i-R_j$ and $R_i$ are independent. Without that transversality it may be codimension one, and then its surface measure and the probability of a chord endpoint tie can be positive. Theorems~\ref{thm:chord} and \ref{thm:margin} remain applicable under their endpoint, difference-quotient and tie hypotheses, independently of the full canonical divergence domain. Coarea still requires its own hypotheses \cite{celada}. Finite Gaussian perimeter of a cylindrical polyhedron leaves inverse-slope bounds and validity of the canonical divergence to be checked.
+
+\section{A smooth noncanonical field: radial dilation}
+For simultaneous radial scaling about $w_0$ in finite dimension, put $c_j=K+b_j(\theta_0)-q_j\cdot w_0>0$, and suppose $b'_j=\gamma_0 c_j$. If the actual thresholds follow $b_j(\theta)=b_j(\theta_0)+\gamma_0(\theta-\theta_0)c_j$ locally, the event is the homothetic image $w_0+a(\theta)(A_0-w_0)$, $a=1+\gamma_0(\theta-\theta_0)>0$. Change variables in its Gaussian probability:
+\begin{align*}
+ p(\theta)&=\int_{A_0}a^d\varphi_d(w_0+a(z-w_0))dz,\\
+ p'(\theta_0)&=\E[\ind_{A_0}\gamma_0(d-X\cdot(X-w_0))].
+\end{align*}
+Differentiation under the integral is justified for unbounded $A_0$ by the majorant $\sup_{|a-1|\le\epsilon}a^{d}\varphi_d(w_0+a(z-w_0))$, which for small $\epsilon$ is a constant multiple of a Gaussian density of variance $(1-\epsilon)^{-2}$ and is therefore integrable in $z$. The ratio to $\varphi_d(z)$ is not polynomially bounded when $a<1$, which is why the argument uses the majorant. The smooth affine vector field $v=-\gamma_0(X-w_0)$ has Gaussian divergence $\delta(v)=X\cdot v-\operatorname{div}v=\gamma_0(d-X\cdot(X-w_0))$, where $\operatorname{div}v=-\gamma_0 d$ is the Euclidean divergence, and this gives the score. The quadratic term comes from the Gaussian factor $X\cdot v$ in the adjoint. It matches normal speed on the boundary, though not necessarily $\langle DF,v\rangle=\dot F$ on a whole neighbourhood. A proposed quotient by the maximum of normalised slopes is not generally globally Lipschitz (vanishing denominators and the apex require treatment); its active branch can also differ from the unnormalised maximum. Non-radial changes may also admit continuous noncanonical fields.
+
+\section{Intersections of ellipsoids with rank-two conditioning}
+This section proves Theorem~\ref{thm:multi-ellipsoid} of the article.
+\begin{proof}
+Fix $Y$. The maximum $f_0(z)=\max_j(q_j(z)-t_j(\theta_0))$ satisfies $f_0(z)-\lambda\|z\|^2$ convex, hence it is strongly convex and coercive, with unique minimiser $c$. If $m(Y)<0$, $c$ is strictly feasible and remains so for sufficiently small parameter changes (depending on $Y$). Along unit $v\in S^1$ each branch at $\theta_0$ has expansion
+\[
+ q_j(c+rv)-t_j(\theta_0)=-\Delta_j+\alpha_j r+\beta_j r^2,
+ \quad \Delta_j>0,\ \beta_j=v^\top B_jv\ge\lambda.
+\]
+The derivative of the threshold changes $\Delta_j'=t'_j$. The positive root and its radial derivative are
+\[
+ \rho_j=\frac{-\alpha_j+s_j}{2\beta_j},
+ \quad s_j=\sqrt{\alpha_j^2+4\beta_j\Delta_j},
+ \quad \rho_j'=t'_j/s_j .
+\]
+Since $s_j>|\alpha_j|$, 
+\begin{equation}\label{S:eq:ratio}
+ 0<\frac{\rho_j}{s_j}=\frac{1}{2\beta_j}\left(1-\frac{\alpha_j}{s_j}\right)
+ <\frac1{\beta_j}\le\frac1\lambda.
+\end{equation}
+The intersection exits at $\rho=\min_j\rho_j$. At unique active $j^*$ its speed is $\rho'_{j^*}$; ties with equal speeds give the same derivative. Differentiating the conditional radial integral gives
+\[
+ C=2\pi\varphi_2(c+\rho v)\rho\rho',\qquad |C|\le|t'_{j^*}|/\lambda
+\]
+because $2\pi\varphi_2\le1$. If $m(Y)>0$, locally the slice remains empty and its derivative is zero.
+
+It remains to justify differentiation under the residual expectation, especially for slices tending to collapse. For any real level $s$, define $G_Y(s)=\Pp_z(f_0(z)\le s)$. For $s>m(Y)$ keep the minimiser $c$ fixed, and apply the positive-root formula with $\Delta_j=s+t_j(\theta_0)-q_j(c)>0$. All branch masses
+$g_j(s,v)=2\pi\int_0^{\rho_j(s,v)}\varphi_2(c+rv)rdr$ have derivatives in $[0,1/\lambda]$ by \eqref{S:eq:ratio}. The radial mass of the intersection is $\min_j g_j(s,v)$, hence Lipschitz with that same constant. At $s\downarrow m(Y)$ the region shrinks to $c$: strong convexity gives $f_0(z)\ge m(Y)+\lambda\|z-c\|^2$. Its mass therefore tends to zero, with extension by zero for $s\le m(Y)$. Consequently $G_Y$ is globally $1/\lambda$-Lipschitz, uniformly in $Y$.
+
+For $\theta_0+h$ the moving intersection lies between the fixed-level sublevels $\{f_0\le-L|h|\}$ and $\{f_0\le L|h|\}$, because the threshold changes are bounded by $L|h|$. Thus the conditional mass difference quotient is bounded in absolute value by $L/\lambda$ without requiring a common centre for nearby slices or differentiability at collapse. On a strict slice the centre remains feasible locally and the angular radial mass quotients are bounded by $L/\lambda$ by the same per-branch calculation. Dominated convergence over angles and then residuals proves $p'=\E C$ (the zero-minimum event was excluded). The variance bound follows from the pointwise square. For random frames apply the conditional argument, then the stated integral bounds.
+\end{proof}
+
+\section{Anisotropic example: exact variance and angular importance sampling}
+For extended synthetic benchmark Case C, $B=\operatorname{diag}(1,1/\kappa)$, $t=1$, $c=0$, $\alpha$ uniform on $[0,2\pi)$, write $A(\alpha)=\cos^2\alpha+\kappa\sin^2\alpha$, $C(\alpha)=\sqrt\kappa e^{-A(\alpha)/2}/2$. Using $\sin^2\alpha=(1-\cos2\alpha)/2$ and $I_0(r)=(2\pi)^{-1}\int_0^{2\pi}e^{r\cos\alpha}d\alpha$,
+\[
+ \E C=\frac{\sqrt\kappa}{2}e^{-(1+\kappa)/4}I_0((\kappa-1)/4),\quad
+ \E C^2=\frac{\kappa}{4}e^{-(1+\kappa)/2}I_0((\kappa-1)/2).
+\]
+For large $\kappa$, Laplace localisation at $0,\pi$ (substitute $\alpha=u/\sqrt\kappa$ and use $\sin\alpha\sim\alpha$; tails are exponentially bounded outside fixed neighbourhoods) gives $\E C\to e^{-1/2}/\sqrt{2\pi}$ and $\E C^2\sim e^{-1}\sqrt\kappa/(4\sqrt\pi)$. Hence $\Var C\sim e^{-1}\sqrt\kappa/(4\sqrt\pi)$. This leading term drops a constant and is a poor approximation at moderate $\kappa$: at $\kappa=1$ the estimator is deterministic and the variance is zero, while the leading term is positive. The table below therefore uses the exact Bessel evaluation:
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$\kappa$ & Exact derivative & Exact variance & Synthetic median variance\\\midrule
+10 & 0.275650 & 0.102621 & 0.103\\
+100 & 0.244447 & 0.463076 & 0.462\\
+10000 & 0.241995 & 5.130671 & 5.182\\\bottomrule
+\end{tabular}
+\end{center}
+The last column is from the synthetic runs of Section~S7.
+
+Now draw a uniform $\beta$ and map direction using the full quadrant-preserving transformation $\alpha=\operatorname{atan2}(\kappa^{-1/2}\sin\beta,\cos\beta)$. The inverse has derivative $d\beta/d\alpha=\sqrt\kappa/A(\alpha)$ (differentiate the tangent relation locally and preserve quadrants). Thus the proposal density relative to the original uniform-angle law is $q(\alpha)=\sqrt\kappa/A(\alpha)>0$. The importance estimator is exactly
+\[
+ C_{IS}=C/q=\tfrac12 A(\alpha)e^{-A(\alpha)/2},\qquad
+ 0\le C_{IS}\le e^{-1},
+\]
+since the scalar maximum over $A\ge0$ occurs at $A=2$. Change of measure yields the same derivative, and $\Var C_{IS}\le e^{-2}$ uniformly in $\kappa$. The bound is specific to Case C. The deterministic verification script and outputs are provided in Supplement~2.
+
+\section{Full synthetic benchmarks and estimator selection}
+We retained the original fixed-rank experiments and added independent analytic benchmarks in 43 configurations, each with 100 replications of $10^4$ evaluations (master seed 20261229). Reported RMSE is across the repeated means; mean SE is the average plug-in sample standard error; coverage is the fraction of nominal normal 95\% intervals containing the target. Asterisks identify infinite-variance cases, where the CLT fails and the normal intervals are descriptive only. Exact integrals may exhibit tiny floating-point roundoff. Elapsed times include vectorised evaluation and random generation for each configuration, divided by 100; they are specific to the machine used. The accompanying CSV also reports the product of empirical MSE and mean replicate runtime, a rough cost-adjusted diagnostic.
+
+\paragraph{Case A: half-space.}
+For $p(\theta)=\PP(X_1\le\theta)$ at $\theta=0.4$, the truth is $\phi(0.4)$ and a valid score is $-X_1\1_{X_1\le\theta}$. With a fixed independent direction whose absolute projection is $c$, the chord is $\phi((\theta-\sqrt{1-c^2}V)/c)/c$ for standard normal $V$. Aligned directions set $c=1$; uniform directions sample $c^2\sim\mathrm{Beta}(1/2,(D-1)/2)$. Jitter uses $h=(e_1+\epsilon\xi)/\|e_1+\epsilon\xi\|$, drawing the projection of a uniform direction, with $\epsilon=0.1,0.3,0.5$. Projection sampling exactly avoids materialising unused coordinates; reported times therefore exclude ambient path generation.
+\begin{table}[htbp]\centering\small
+\caption{Half-space direction experiment. * Infinite population variance; SE and coverage are descriptive only. Time in ms per 10,000 evaluations.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$D$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_A.tex}
+\end{tabular}}
+\end{table}
+Aligned conditioning is exact. Jitter remains stable, whereas uniform-direction RMSE grows from 0.00522 to 0.02299 as dimension rises from 2 to 100 in these particular runs. Population variance for the uniform chord is infinite also at threshold 0.4: conditional squared moments acquire a Gaussian exponential factor with a positive finite limit as $|c|\downarrow0$, leaving the same $1/|c|$ divergence.
+
+\paragraph{Case B: curvature.}
+Take $t=r$, $r\in\{2,4,8\}$ and $k\in\{1,2,r\}$ (duplicates omitted). The truth is the chi-square density at $r$. The estimator and singularity analysis are in the spherical theorem. Fully active integration is deterministic, while $k=1$ has infinite second moment.
+\begin{table}[htbp]\centering\small
+\caption{Curved threshold diagnostics; $r/k$ denotes active/conditioning rank. * Infinite-variance case.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$r/k$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_B.tex}
+\end{tabular}}
+\end{table}
+\paragraph{Case C: ellipsoids.}
+Use $B=\operatorname{diag}(1,1/\kappa)$, $k=2$, $t=1$ and $\kappa=10,100,10^4$. The exact target is obtained by deterministic angular quadrature of the polar density $\sqrt{\kappa}\exp[-(\cos^2\alpha+\kappa\sin^2\alpha)/2]/2$. The upper bound $\sqrt{\kappa}/2$ bounds the estimator pointwise. The median sample variances are approximately 0.103, 0.462, 5.182 respectively, below the corresponding conservative squared bounds 2.5, 25, 2500. This stress test exposes deterioration when projected eigenvalues shrink.
+\begin{table}[htbp]\centering\small
+\caption{Anisotropic quadratic thresholds with exact angular quadrature targets.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$\kappa$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_C.tex}
+\end{tabular}}
+\end{table}
+\paragraph{Case D: growing constraint count.}
+Use the common-factor construction in Section~\ref{sec:construct}, $\rho=0.5$, $\theta=0$, and $b_M=\rho\Phi^{-1}(0.5^{1/M})$. Exact inversion of the maximum distribution gives $X_{\max}=\Phi^{-1}(U^{1/M})$ for uniform $U$. The target is one-dimensional deterministic quadrature $\int_0^1\phi(b_M-\rho\Phi^{-1}(u^{1/M}))du$. Compare exact chord, aligned Cameron--Martin location score $-X_0 I$, and common-random-number central finite differences (CRN FD) with step 0.025. This special law permits exact inversion, so the main comparison omits explicit scanning. A separate timing experiment below measures Gaussian generation and maximum scanning directly. FD has truncation bias, which its nominal intervals ignore. At $M=3000$, observed RMSEs are 0.000088, 0.005798 and 0.024296 respectively. The theory gives a uniform chord variance bound independent of $M$ for this system.
+\begin{table}[htbp]\centering\small
+\caption{Growing-constraint experiment with fixed common normal margin.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+$M$ & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_D.tex}
+\end{tabular}}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{figures/revision_benchmarks.pdf}
+\caption{Empirical finite-run RMSE in the direction-law and growing-constraint experiments. Uniform chord has infinite population variance; the plotted values are descriptive.}
+\end{figure}
+\paragraph{Cases E and F.}
+For $\sigma^2=1+\theta$, threshold 0.8 and $\theta=0$, exact covariance sensitivity is $-0.8\phi(0.8)/2$. For the event of no Poisson jumps, $\lambda=2$, $T_0=1.5$, exact rate derivative is $-T_0e^{-\lambda T_0}$. Both cases check the two score extensions against exact values.
+\begin{table}[htbp]\centering\small
+\caption{Finite-rank covariance and Poisson frequency sensitivity checks.}
+\resizebox{\textwidth}{!}{\begin{tabular}{r l rrrrrr}\toprule
+Rank & Estimator & Truth & Mean & RMSE & Mean SE & Cover & ms\\\midrule
+\input{results/bench_E.tex}
+\input{results/bench_F.tex}
+\end{tabular}}
+\end{table}
+
+
+\paragraph{Explicit scan timing.}
+As an operational check, independently generate all $M$ residual Gaussian factors and compute their rowwise maximum, versus sampling that maximum by inversion. Each timing uses 15 replicated batches of 2048 evaluations and reports the median batch time (seed 20261230). The means are a sanity check. The timing covers only the construction and scanning of the simple factor constraints.
+\begin{table}[htbp]\centering\small
+\caption{Explicit residual factor generation and scanning versus exact inversion: median elapsed milliseconds per batch.}
+\begin{tabular}{r l rr}\toprule
+$M$ & Method & Median ms & Mean\\\midrule
+\input{results/scan_table.tex}
+\end{tabular}
+\end{table}
+
+\subsection{Compute-aware selection and cross-fitting}
+A proposed practical selector uses independent pilot observations to compare admissible estimators under a compute budget $B_{\rm cpu}$. If method $j$ has per-evaluation cost $c_j$, fixed pilot/setup cost $a_j$, variance $v_j$, and bias $b_j$, the equal-budget MSE model is
+\[
+ \mathcal R_j(B_{\rm cpu})\approx b_j^2+
+ \frac{c_jv_j}{B_{\rm cpu}-a_j},\qquad B_{\rm cpu}>a_j.
+\]
+For unbiased finite-variance competitors at large budget this reduces to minimising cost times variance. The pilot cost must include solver calls, inequality generation, root tolerance and any quadrature as well as Gaussian generation. Screen a candidate direction on the rigorous margin condition first; choose chord for verified uniformly transverse polyhedra, $k\ge2$ polar for controlled quadratic slices, or a valid likelihood/Malliavin score for ill-conditioned or nonsmooth slices. For bounded-norm mean shifts, Cameron--Martin scores provide a safe competitor independent of boundary geometry; prefer them when the projected margin is poor or slice solves are costly. For central CRN finite differences use an explicit step sensitivity check: if $p$ is three times differentiable with bounded third derivative, the bias is $O(h^2)$; for nested Lipschitz probability events the probability of crossing is $O(h)$ and the per-draw FD variance is $O(1/h)$. For arbitrary indicators, pathwise Lipschitz continuity alone is too weak for either bound. For a nonnested event require a direct crossing-probability bound. The best choice varies by problem, so report the bias and variance of each candidate.
+
+Freeze the selected direction, method and any fitted constants before independent evaluation. Conditional unbiased estimators remain unbiased after independent selection. Cross-fitting can reuse data by training each frame on other folds and evaluating it on its held-out fold, preserving unbiasedness of the fold mean if the conditional estimator is valid; the same sample-splitting device is used to remove fitting bias in semiparametric estimation \cite{chernozhukov}. Fold estimates are dependent, so do not use an independence-based SE without a covariance or independent outer-replication analysis. Pilot fitting cost must be charged to $a_j$; conditional variance averaged over the pilot law follows by total variance, but a finite-pilot excess-risk rate requires further assumptions on spectral gaps and boundary moments.
+
+\section{Public-data study: protocol, full comparison and quadratic limits}
+The parts below give the data handling, the simulation protocol and the full version of the comparison table of the article. The last gives the complete account of the multi-ellipsoid risk limits.
+\subsection{Data handling}
+Dates are parsed as YYYYMMDD; documented missing codes $-99.99$ and $-999$ are converted to missing and complete rows retained across all 49 columns. Neither selected window had missing rows. All returns are converted to losses by a sign change and retained in percentage points (pp).
+\subsection{Numerical protocol}
+The frozen model reference is an independent Monte Carlo mean of 524,288 aligned chord evaluations for each $d$, with its MC standard error (MCSE); it relies on the chord formula and is itself an estimate. The four estimators use common Gaussian draws in each of 48 independent replications of 4,096 evaluations. For each method report replicate mean, RMSE against the finite-precision reference, mean within-replicate sample variance and mean evaluation runtime (milliseconds per batch of 4,096, excluding Gaussian generation and fixed calibration but including relevant transforms and optimiser; methods rotated by replicate). Replicate MCSE, discrepancy and nominal interval agreement with the estimated reference are in the CSV. These MCSEs measure simulation error only and exclude time-series sampling variability. For independent solver evidence, ten Gaussian scenarios per dimension are evaluated with SciPy's \cite{scipy} HiGHS linear-programming solver \cite{highs} as well as the exact top-four algorithm; all 50 objective values agree within numerical tolerance. The main benchmark uses the exact top-four solver for every method, so the timings apply to this special case only.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Polyhedral portfolio sensitivity comparison. RMSE is against the independent Monte Carlo reference; variances are per draw and times are mean milliseconds per 4,096 draws.}
+
+\begin{tabular}{rlrrrr}\toprule
+$d$ & Method & Mean & RMSE & Variance & ms\\\midrule
+\input{results/public_portfolio.tex}
+\end{tabular}
+\end{table}
+\subsection{Public-data-calibrated multi-ellipsoid risk limits}
+As a separate estimand with a dimensionless threshold parameter, fit the regularised covariance at $d=49$ on the same training set and diagonalise $\Sigma=P\Lambda P^\top$, ordering its smallest and largest eigenvalue first. Define $z=\Lambda^{-1/2}P^\top(X-\mu)$, standard Gaussian under the calibrated model. Use three positively weighted squared energies with weight vectors
+\[
+ w_{1i}=1,\quad w_{2i}=0.25+\lambda_i/\overline\lambda,
+ \quad w_{3i}=0.25+\lambda_i^{-1}/\overline{\lambda^{-1}}.
+\]
+The first is whitened squared energy; the second emphasises high-variance empirical axes and the third low-variance axes. We chose these metrics for illustration. For each $j$ set $t_j$ to the training empirical 95th percentile of $\sum_iw_{ji}z_i^2$ and let $B_{ji}=w_{ji}/t_j$. For the joint safe event define
+\[
+ p_Q(\theta)=\PP(\max_{j\le3}\sum_i B_{ji}z_i^2\le1+\theta),
+ \qquad S_Q=p_Q'(0).
+\]
+The two extremal empirical axes are a deterministic, training-only frame; no variance-optimal frame is claimed. Each projected quadratic is positive definite, so Theorem~\ref{thm:multi-ellipsoid} applies. The fixed residual slice is centred at zero; its minimum level is the maximum of positive definite residual quadratic forms minus one, which has no atom at zero. The three nonproportional forms have ray-exit ties only on null sets of the jointly continuous residual and direction coordinates, unless root speeds coincide. In the simulated implementation all conditional exit comparisons use the minimum positive squared radius. For unit angle $\alpha$, define
+\[
+ \beta_j=B_{j1}\cos^2\alpha+B_{j2}\sin^2\alpha,
+ \quad \Delta_j=1-\sum_{i>2}B_{ji}Y_i^2,
+ \quad r^2=\min_j\Delta_j/\beta_j.
+\]
+If $r^2\le0$ the slice mass and derivative are zero at nondegenerate residuals. Otherwise $C_Q=e^{-r^2/2}/(2\beta_{j^*})$ by the polar formula. At the fitted frame the smallest projected eigenvalue over all three constraints is about $0.00161$, giving a conservative general absolute bound near 621.7 (dimensionless units).
+
+For the importance variant choose an independent uniform index $j$ among the three branches and sample angle via the normalised transform of a uniform unit vector under $\operatorname{diag}(B_{j1}^{-1/2},B_{j2}^{-1/2})$. The positive mixture density relative to uniform angle is
+\[
+ q(\alpha)=\frac13\sum_{j=1}^3
+ \frac{\sqrt{B_{j1}B_{j2}}}{B_{j1}\cos^2\alpha+B_{j2}\sin^2\alpha}.
+\]
+Dividing $C_Q$ by $q$ is unbiased by a change of density; the mixture weights were not optimised. Compare uniform polar, mixture polar and CRN finite differences of the safe indicator (steps 0.01 and 0.0025). The same 48 by 4,096 protocol and an independent 524,288-draw uniform-polar reference yield Table~\ref{S:tab:public_q}. No simple Gaussian mean-shift score equals this joint threshold perturbation; hence we include no such baseline. The previous anisotropic angular result is an analytic single-ellipsoid result, separate from this multi-constraint mixture.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Three quadratic limits: calibrated-model sensitivity estimates at 49 industries. Target is the independent MC reference $0.07187$ (MCSE $0.00012$) per unit normalised threshold.}
+\label{S:tab:public_q}
+\begin{tabular}{lrrrr}\toprule
+Method & Mean & RMSE & Variance & ms\\\midrule
+\input{results/public_quadratic.tex}
+\end{tabular}
+\end{table}
+The uniform polar estimator has a per-draw variance of 0.00703, versus 3.40320 for FD with step 0.01. The mixture importance estimator has slightly lower measured draw variance (0.00656), but higher compute cost and slightly higher replicate RMSE to reference in this run. The Gaussian model estimates joint safe probability at 98.17\%; the observed reserved joint safe rate is 89.99\% (1,357 of 1,508 days). The frozen model is therefore materially optimistic on this second metric as well. Non-Gaussian risk models and rolling recalibration are natural next steps.
+
+\section{Constructing a direction with positive margin}
+The article states that a direction with positive margin exists for any finite set of nonzero normals and can be found by rejection. The argument is as follows.
+
+For any finite set of nonzero normals a positive-margin direction exists outside the finite union of their orthogonal hyperplanes. A practical construction projects to their span (rank $r$), draws $g\sim N(0,I_r)$ and accepts $h=g/\|g\|$ if the minimum slope exceeds a specified margin. Indeed for $\eta=1/(4M)$ the union bound gives
+$\PP(\min_j|a_j^\top g|<\eta)\le\sqrt{2/\pi}/4$.
+Markov's inequality gives $\PP(\|g\|>2\sqrt r)\le1/4$.
+Thus the probability of accepting at margin $1/(8M\sqrt r)$ is at least $1-\sqrt{2/\pi}/4-1/4>1/2$, implying fewer than two proposals on average. This lower bound shrinks as $M$ and $r$ grow, so the construction gives no dimension-free guarantee. The relevant screening statistic is the minimum absolute slope across all potential faces, or its inverse squared (the maximum of inverse squared slopes). A family of normals dense on a circle can have its best margin tend to zero.
+\begin{thebibliography}{99}
+\bibitem{stuart} A. M. Stuart. Inverse problems: a Bayesian perspective. \emph{Acta Numerica}, 19:451--559, 2010. \url{https://www.cambridge.org/core/journals/acta-numerica/article/abs/inverse-problems-a-bayesian-perspective/587A3A0D480A1A7C2B1B284BCEDF7E23}.
+\bibitem{glynn} P. W. Glynn. Likelihood ratio gradient estimation for stochastic systems. \emph{Communications of the ACM}, 33(10):75--84, 1990. \url{https://web.stanford.edu/~glynn/papers/1990/G90a.html}.
+\bibitem{celada} P. Celada and A. Lunardi. Traces of Sobolev functions on regular surfaces in infinite dimensions. \emph{Journal of Functional Analysis}, 266(4):1948--1987, 2014. \url{https://doi.org/10.1016/j.jfa.2013.11.013}.
+\bibitem{chernozhukov} V. Chernozhukov, D. Chetverikov, M. Demirer, E. Duflo, C. Hansen, W. Newey, and J. Robins. Double/debiased machine learning for treatment and structural parameters. \emph{The Econometrics Journal}, 21(1):C1--C68, 2018. \url{https://doi.org/10.1111/ectj.12097}.
+\bibitem{scipy} P. Virtanen, R. Gommers, T. E. Oliphant, et al. SciPy 1.0: fundamental algorithms for scientific computing in Python. \emph{Nature Methods}, 17:261--272, 2020. \url{https://doi.org/10.1038/s41592-019-0686-2}.
+\bibitem{highs} Q. Huangfu and J. A. J. Hall. Parallelizing the dual revised simplex method. \emph{Mathematical Programming Computation}, 10:119--142, 2018. \url{https://doi.org/10.1007/s12532-017-0130-5}.
+\end{thebibliography}
+\end{document}

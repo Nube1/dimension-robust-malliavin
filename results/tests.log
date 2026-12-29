@@ -1,0 +1,18 @@
+test_ball_convolution (test_experiment.Tests.test_ball_convolution) ... ok
+test_chord_finite_difference (test_experiment.Tests.test_chord_finite_difference) ... ok
+test_empty_slice (test_experiment.Tests.test_empty_slice) ... ok
+test_poly_bound (test_experiment.Tests.test_poly_bound) ... ok
+test_projected_gaussian_score (test_experiment.Tests.test_projected_gaussian_score) ... ok
+test_two_dim_bound (test_experiment.Tests.test_two_dim_bound) ... ok
+test_direction_margin (test_extended.RevisionTests.test_direction_margin) ... ok
+test_ellipsoid_bound (test_extended.RevisionTests.test_ellipsoid_bound) ... ok
+test_ellipsoid_isotropic (test_extended.RevisionTests.test_ellipsoid_isotropic) ... ok
+test_full_flux (test_extended.RevisionTests.test_full_flux) ... ok
+test_growing_M_truth (test_extended.RevisionTests.test_growing_M_truth) ... ok
+test_half_chord_mean (test_extended.RevisionTests.test_half_chord_mean) ... ok
+test_max_distribution (test_extended.RevisionTests.test_max_distribution) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.495s
+
+OK

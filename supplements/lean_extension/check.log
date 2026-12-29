@@ -1,0 +1,16 @@
+/workspace/scratch/8c8390cd6248/crease_addendum/lean/CreaseExtension.lean:14:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/workspace/scratch/8c8390cd6248/crease_addendum/lean/CreaseExtension.lean:19:39: warning: unused variable `hl`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/workspace/scratch/8c8390cd6248/crease_addendum/lean/CreaseExtension.lean:26:2: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/workspace/scratch/8c8390cd6248/crease_addendum/lean/CreaseExtension.lean:57:39: warning: unused variable `hc`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'CreaseExtension.general_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CreaseExtension.unit_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CreaseExtension.parallel_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CreaseExtension.parallel_cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CreaseExtension.triangle_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CreaseExtension.quadratic_ratio_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CreaseExtension.radial_root_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CreaseExtension.bounded_product' depends on axioms: [propext, Classical.choice, Quot.sound]

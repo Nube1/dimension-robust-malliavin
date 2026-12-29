@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.3.2, 29 December 2026
+
+- The article is cut to 24 pages before the references, to meet a 25-page limit.
+  Long proofs, the full benchmark tables and the detailed protocol move to a new
+  Supplement 4. Theorem numbers and numerical results do not change.
+- The wording is plainer throughout, and the article states that AI tools were
+  used for coding and language editing.
+- Supplements 1 to 3 are renamed to match their numbers in the submission, and
+  their references to article sections are updated.
+- `make_article_tables.py` is added. It selects the rows printed in the article.
+- The run logs and Lean check logs, which `.gitignore` had left out, are added.
+- Working notes that are not needed for replication are removed.
+- Corrected: the volume of Ambrosio et al. (28), the missing publication details
+  of Stuart and Glynn, the `cff-version` field, and a README sentence that
+  described the portfolio variances wrongly.
+
 ## v1.3.1 — 28 December 2026
 
 - The abstract is cut from 326 words to 249, to fit a 250-word limit. Every

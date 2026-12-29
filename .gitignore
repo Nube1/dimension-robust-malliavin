@@ -33,3 +33,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Logs kept as evidence of the archived runs
+!results/*.log
+!supplements/lean_*/check.log

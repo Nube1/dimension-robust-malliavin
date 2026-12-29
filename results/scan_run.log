@@ -1,0 +1,8 @@
+{'M': 3, 'method': 'explicit scan', 'median_ms': np.float64(0.38021499995011254), 'mean': np.float64(0.3736168071692548), 'replications': 15, 'draws': 2048}
+{'M': 3, 'method': 'exact inversion', 'median_ms': np.float64(0.3181280003445863), 'mean': np.float64(0.37352219444320156), 'replications': 15, 'draws': 2048}
+{'M': 30, 'method': 'explicit scan', 'median_ms': np.float64(1.447380999707093), 'mean': np.float64(0.3871092279755069), 'replications': 15, 'draws': 2048}
+{'M': 30, 'method': 'exact inversion', 'median_ms': np.float64(0.2514119996703812), 'mean': np.float64(0.3873108611133103), 'replications': 15, 'draws': 2048}
+{'M': 300, 'method': 'explicit scan', 'median_ms': np.float64(16.176359000382945), 'mean': np.float64(0.39161559541223456), 'replications': 15, 'draws': 2048}
+{'M': 300, 'method': 'exact inversion', 'median_ms': np.float64(0.28349200010779896), 'mean': np.float64(0.3916550306426771), 'replications': 15, 'draws': 2048}
+{'M': 3000, 'method': 'explicit scan', 'median_ms': np.float64(190.61651599986362), 'mean': np.float64(0.39362957914108815), 'replications': 15, 'draws': 2048}
+{'M': 3000, 'method': 'exact inversion', 'median_ms': np.float64(0.23300799966818886), 'mean': np.float64(0.3937979845130509), 'replications': 15, 'draws': 2048}
